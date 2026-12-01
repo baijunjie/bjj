@@ -13,6 +13,15 @@
  * mirror 条目以镜像方式更新：源中已不存在的文件在目标中也删除（目标中被 git 忽略的文件不受影响，
  * 如 node_modules、.nuxt）；其余条目只覆盖写入，不删除目标仓库自己加的文件。
  *
+ * 目标仓库可在根目录放 .sync-ele.json，声明它自有的内容（路径为目标仓库内的路径，按 glob 匹配）：
+ *   {
+ *     "keep": [ "packages/nuxt-layer-shadcn-ui/app/components/ui/Foo/**" ],
+ *     "merge": [ "packages/nuxt-layer-shadcn-ui/i18n/messages/*.json" ]
+ *   }
+ *   - keep：目标自有的文件，同步时不写入、不删除，也不参与未提交变更检查
+ *   - merge：两边都有的 JSON 文件，写入时以源为准深合并，保留目标独有的 key
+ *     （源的对象 key 按字母序排列时，合并结果也按字母序排列；数组整体以源为准）
+ *
  * 用法: tsx scripts/sync-ele.ts [options]
  *
  * 选项:
@@ -145,11 +154,60 @@ function adaptLockfile (text: string): string {
     .replace(/\n {2}packages\/([^/:\n]+):\n(?: {4}.*\n)*/g, (block, name: string) => SYNCED_PACKAGES.includes(name) ? block : '')
 }
 
+/** 目标仓库根目录的 .sync-ele.json：目标自有、同步不该覆盖或删除的内容 */
+interface TargetConfig {
+  keep: string[]
+  merge: string[]
+}
+
+const TARGET_CONFIG_FILE = '.sync-ele.json'
+
+function readTargetConfig (targetRoot: string): TargetConfig {
+  const file = path.join(targetRoot, TARGET_CONFIG_FILE)
+  if (!fs.existsSync(file)) return { keep: [], merge: []}
+  const { keep = [], merge = []} = JSON.parse(fs.readFileSync(file, 'utf-8')) as Partial<TargetConfig>
+  return { keep, merge }
+}
+
+function matchesAny (file: string, globs: string[]): boolean {
+  return globs.some(glob => path.matchesGlob(file, glob))
+}
+
+type Json = null | boolean | number | string | Json[] | {[key: string]: Json }
+
+function isPlainObject (value: Json | undefined): value is {[key: string]: Json } {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** 以 source 为准深合并，保留 target 独有的 key；source 的 key 按字母序时结果也按字母序 */
+function mergeJson (source: Json, target: Json): Json {
+  if (!isPlainObject(source) || !isPlainObject(target)) return source
+  const merged: {[key: string]: Json } = {}
+  for (const [ key, value ] of Object.entries(source)) {
+    merged[key] = key in target ? mergeJson(value, target[key]!) : value
+  }
+  for (const [ key, value ] of Object.entries(target)) {
+    if (!(key in source)) merged[key] = value
+  }
+  const sourceKeys = Object.keys(source)
+  const sorted = sourceKeys.every((key, i) => i === 0 || sourceKeys[i - 1]!.localeCompare(key) <= 0)
+  return sorted ? Object.fromEntries(Object.entries(merged).sort(([ a ], [ b ]) => a.localeCompare(b))) : merged
+}
+
+/** 合并 JSON 文本；没有目标独有的 key 时原样返回源文本，免得改动格式 */
+function mergeJsonText (sourceText: string, targetText: string): string {
+  const source = JSON.parse(sourceText) as Json
+  const merged = mergeJson(source, JSON.parse(targetText) as Json)
+  if (JSON.stringify(merged) === JSON.stringify(source)) return sourceText
+  return JSON.stringify(merged, null, 2) + (sourceText.endsWith('\n') ? '\n' : '')
+}
+
 interface Context {
   targetRoot: string
   dryRun: boolean
   repo: GitHubRepo
   rewrite: Rewrite
+  config: TargetConfig
   stats: Stats
 }
 
@@ -188,19 +246,26 @@ function removeEmptyDirs (dir: string, stopAt: string): void {
   }
 }
 
-interface Stats { added: number, updated: number, deleted: number, unchanged: number }
+interface Stats { added: number, updated: number, deleted: number, unchanged: number, kept: number }
 
 function syncEntry (entry: Entry, ctx: Context): void {
-  const { targetRoot, dryRun, rewrite, stats } = ctx
+  const { targetRoot, dryRun, rewrite, config, stats } = ctx
   const written = new Set<string>()
 
   for (const file of listFiles(SOURCE_ROOT, entry.path)) {
     const destFile = rewrite(file)
     written.add(destFile)
+    if (matchesAny(destFile, config.keep)) {
+      stats.kept++
+      continue
+    }
 
-    const content = transform(file, fs.readFileSync(path.join(SOURCE_ROOT, file)), ctx)
     const destPath = path.join(targetRoot, destFile)
     const exists = fs.existsSync(destPath)
+    let content = transform(file, fs.readFileSync(path.join(SOURCE_ROOT, file)), ctx)
+    if (exists && matchesAny(destFile, config.merge)) {
+      content = Buffer.from(mergeJsonText(content.toString('utf-8'), fs.readFileSync(destPath, 'utf-8')), 'utf-8')
+    }
 
     if (exists && fs.readFileSync(destPath).equals(content)) {
       stats.unchanged++
@@ -217,7 +282,7 @@ function syncEntry (entry: Entry, ctx: Context): void {
   if (entry.mirror) {
     const destEntry = rewrite(entry.path)
     for (const file of listFiles(targetRoot, destEntry)) {
-      if (written.has(file)) continue
+      if (written.has(file) || matchesAny(file, config.keep)) continue
       console.info(`  D ${file}`)
       stats.deleted++
       if (!dryRun) {
@@ -245,17 +310,22 @@ function main (): void {
   }
   const repo = readGitHubRepo(targetRoot)
   const rewrite = createRewrite(repo)
+  const config = readTargetConfig(targetRoot)
 
-  const dirty = git(targetRoot, [ 'status', '--porcelain', '--', ...ENTRIES.map(entry => rewrite(entry.path)) ]).trim()
+  // 目标自有（keep）的文件同步时不碰，它们的未提交变更不拦同步
+  const dirty = git(targetRoot, [ 'status', '--porcelain', '--', ...ENTRIES.map(entry => rewrite(entry.path)) ])
+    .split('\n')
+    .filter(line => line && !matchesAny(line.slice(3).replace(/^"|"$/g, ''), config.keep))
+    .join('\n')
   if (dirty && !values.force) {
     throw new Error(`同步范围内有未提交变更，提交或丢弃后再同步（或加 --force 覆盖）:\n${dirty}`)
   }
 
   console.info(`${dryRun ? '[dry-run] ' : ''}${SOURCE_ROOT} → ${targetRoot} (${repo.owner}/${repo.name})`)
-  const ctx: Context = { targetRoot, dryRun, repo, rewrite, stats: { added: 0, updated: 0, deleted: 0, unchanged: 0 }}
+  const ctx: Context = { targetRoot, dryRun, repo, rewrite, config, stats: { added: 0, updated: 0, deleted: 0, unchanged: 0, kept: 0 }}
   for (const entry of ENTRIES) syncEntry(entry, ctx)
-  const { added, updated, deleted, unchanged } = ctx.stats
-  console.info(`\n新增 ${added} / 更新 ${updated} / 删除 ${deleted} / 未变 ${unchanged}`)
+  const { added, updated, deleted, unchanged, kept } = ctx.stats
+  console.info(`\n新增 ${added} / 更新 ${updated} / 删除 ${deleted} / 未变 ${unchanged} / 目标自有跳过 ${kept}`)
 }
 
 try {
