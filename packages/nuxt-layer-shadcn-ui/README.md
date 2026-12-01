@@ -65,7 +65,5 @@ pnpm typecheck
 ## Publishing
 
 ```bash
-pnpm release            # Publish to all registries
-pnpm release:bjj        # Publish @bjj/nuxt-layer-shadcn-ui only
-pnpm release:elepay     # Publish @elepay-io/nuxt-layer-shadcn-ui only
+pnpm release
 ```

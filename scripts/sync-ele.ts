@@ -22,7 +22,8 @@
  *
  * 改写规则：
  *   - 根 package.json 的 name 改为目标仓库名（取自目标仓库 origin 的 GitHub 地址）
- *   - package.json 去掉 release:bjj，release 只保留 elepay 发布；改名后变成恒等的 --rewrite 参数一并去掉
+ *   - package.json 去掉 release，release:bjj 改为发布到 GitHub Packages 的 release:elepay；
+ *     包 README 的发布说明随之改为 pnpm release:elepay（源仓库只发布 @bjj/*，@elepay-io/* 由目标仓库发布）
  *   - pnpm-workspace.yaml 加 linkWorkspacePackages: true（见 linkWorkspacePackages()）
  *   - pnpm-lock.yaml 改为链接本地 layer 包、删去未同步包（见 adaptLockfile()）
  *   - @bjj/shared → @elepay-io/frontend-shared，其余 @bjj/* → @elepay-io/*（与 release:elepay 的发布名一致）
@@ -98,16 +99,19 @@ function renameRootPackage (text: string, repo: GitHubRepo): string {
   return text.replace(/^(\{\s*"name":\s*)"[^"]*"/, `$1"${repo.name}"`)
 }
 
-/** 去掉发布到 @bjj scope 的 release:bjj 脚本及其在 release 中的调用 */
-function dropBjjRelease (text: string): string {
+/** 去掉 release，把 release:bjj 改为 release:elepay（包名由之后的 rewrite 改为 @elepay-io/*） */
+function toElepayRelease (text: string): string {
   return text
-    .replace(/^[ \t]*"release:bjj":.*\n/m, '')
-    .replace(/npm run release:bjj && /g, '')
+    .replace(/^[ \t]*"release":.*\n/m, '')
+    .replace(
+      /"release:bjj": "(.*) --token BJJ_NPM_TOKEN"/,
+      '"release:elepay": "$1 --token ELEPAY_IO_NPM_TOKEN --registry https://npm.pkg.github.com/"',
+    )
 }
 
-/** 去掉包名改写后变成恒等的 --rewrite 'X=X' 参数 */
-function dropIdentityRewrites (text: string): string {
-  return text.replace(/ --rewrite '([^'=]+)=\1'/g, '')
+/** 包 README 的发布说明改为目标仓库的 release:elepay */
+function toElepayPublishing (text: string): string {
+  return text.replace(/(## Publishing\n\n```bash\n)[\s\S]*?(?=```)/, '$1pnpm release:elepay\n')
 }
 
 /**
@@ -156,8 +160,10 @@ function transform (file: string, raw: Buffer, { repo, rewrite }: Context): Buff
   if (file === 'pnpm-lock.yaml') {
     text = adaptLockfile(text).split('\n').map(line => line.includes('integrity:') ? line : rewrite(line)).join('\n')
   } else if (path.basename(file) === 'package.json') {
-    text = dropIdentityRewrites(rewrite(dropBjjRelease(text)))
+    text = rewrite(toElepayRelease(text))
     if (file === 'package.json') text = renameRootPackage(text, repo)
+  } else if (path.basename(file) === 'README.md') {
+    text = rewrite(toElepayPublishing(text))
   } else {
     text = rewrite(text)
   }
