@@ -34,6 +34,8 @@ export interface SearchSelectProps<V extends string | number = string, M = unkno
   /** Keep the value visible and focusable but prevent changing it */
   readonly?: boolean
   disabled?: boolean
+  /** Show a clear button when a value is selected. Defaults to `true`. */
+  clearable?: boolean
   invalid?: boolean
   searchPlaceholder?: string
   /** Message when no options available (no search keyword) */

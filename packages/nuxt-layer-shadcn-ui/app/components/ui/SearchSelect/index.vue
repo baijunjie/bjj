@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<SearchSelectProps<TValue, TMeta>>(), {
   rounded: false,
   readonly: false,
   disabled: false,
+  clearable: true,
   invalid: false,
   searchPlaceholder: undefined,
   emptyText: undefined,
@@ -204,6 +205,7 @@ defineExpose({ refresh: resetAndLoad })
     :emptyText="computedEmptyText"
     :readonly="readonly"
     :disabled="disabled"
+    :clearable="clearable"
     :invalid="invalid"
     :loading="isLoading"
     @search="handleSearch"

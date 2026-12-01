@@ -22,6 +22,8 @@ export interface DateRangePickerProps {
   disabled?: boolean
   /** Readonly mode */
   readonly?: boolean
+  /** Show a clear button on each input when it has a value. Defaults to `true`. */
+  clearable?: boolean
   /** Mark the field as invalid (renders both inputs with destructive styling) */
   invalid?: boolean
   /** Placeholder for start date input */

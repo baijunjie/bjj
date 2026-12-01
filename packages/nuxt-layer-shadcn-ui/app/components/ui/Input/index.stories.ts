@@ -19,6 +19,7 @@ const meta = {
     rounded: { control: 'boolean' },
     disabled: { control: 'boolean' },
     readonly: { control: 'boolean' },
+    clearable: { control: 'boolean' },
     invalid: { control: 'boolean' },
     class: { control: 'text' },
   },
@@ -32,6 +33,7 @@ const meta = {
     rounded: false,
     disabled: false,
     readonly: false,
+    clearable: true,
     invalid: false,
     class: 'max-w-sm',
   },
@@ -190,6 +192,14 @@ export const Readonly: Story = {
   args: {
     readonly: true,
     modelValue: 'Read-only value',
+  },
+}
+
+export const NotClearable: Story = {
+  parameters: noControls,
+  args: {
+    clearable: false,
+    modelValue: 'Value without a clear button',
   },
 }
 

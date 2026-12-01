@@ -17,6 +17,7 @@ const meta = {
     rounded: { control: 'boolean' },
     disabled: { control: 'boolean' },
     readonly: { control: 'boolean' },
+    clearable: { control: 'boolean' },
     invalid: { control: 'boolean' },
     startPlaceholder: { control: 'text' },
     endPlaceholder: { control: 'text' },
@@ -35,6 +36,7 @@ const meta = {
     rounded: false,
     disabled: false,
     readonly: false,
+    clearable: true,
     invalid: false,
     startPlaceholder: '',
     endPlaceholder: '',
@@ -230,6 +232,15 @@ export const Readonly: Story = {
       </div>
     `,
   }),
+}
+
+export const NotClearable: Story = {
+  parameters: noControls,
+  args: {
+    clearable: false,
+    start: new Date(2025, 5, 1),
+    end: new Date(2025, 5, 15),
+  },
 }
 
 export const Invalid: Story = {

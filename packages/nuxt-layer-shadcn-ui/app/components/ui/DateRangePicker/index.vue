@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<DateRangePickerProps>(), {
   showTime: false,
   disabled: false,
   readonly: false,
+  clearable: true,
   invalid: false,
   startPlaceholder: undefined,
   endPlaceholder: undefined,
@@ -141,6 +142,7 @@ const endMaxDate = computed(() => {
       :rounded="rounded"
       :disabled="disabled"
       :readonly="readonly"
+      :clearable="clearable"
       :placeholder="startPlaceholder || T('startPlaceholder')"
       :minDate="startMinDate"
       :maxDate="startMaxDate"
@@ -158,6 +160,7 @@ const endMaxDate = computed(() => {
       :rounded="rounded"
       :disabled="disabled"
       :readonly="readonly"
+      :clearable="clearable"
       :placeholder="endPlaceholder || T('endPlaceholder')"
       :minDate="endMinDate"
       :maxDate="endMaxDate"

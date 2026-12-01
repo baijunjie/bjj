@@ -56,6 +56,7 @@ const meta = {
     size: { control: 'select', options: sizes },
     rounded: { control: 'boolean' },
     readonly: { control: 'boolean' },
+    clearable: { control: 'boolean' },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
   },
@@ -72,6 +73,7 @@ const meta = {
     size: 'default',
     rounded: false,
     readonly: false,
+    clearable: true,
     disabled: false,
     invalid: false,
   },
@@ -218,6 +220,15 @@ export const Disabled: Story = {
   parameters: noControls,
   args: {
     disabled: true,
+  },
+}
+
+export const NotClearable: Story = {
+  parameters: noControls,
+  args: {
+    clearable: false,
+    modelValue: 'all',
+    defaultOptions,
   },
 }
 

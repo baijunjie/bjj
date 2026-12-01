@@ -29,6 +29,8 @@ export interface DatePickerProps {
   disabled?: boolean
   /** Readonly mode */
   readonly?: boolean
+  /** Show a clear button when the field has a value. Defaults to `true`. */
+  clearable?: boolean
   /** Mark the field as invalid (renders the inner Input with destructive styling) */
   invalid?: boolean
   /** Placeholder text */

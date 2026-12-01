@@ -10,7 +10,9 @@ import type { InputProps } from './types'
 
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps<InputProps>()
+const props = withDefaults(defineProps<InputProps>(), {
+  clearable: true,
+})
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
@@ -54,7 +56,7 @@ const addonClass = `
   [&>svg]:size-(--control-icon)
 `
 
-const showClearButton = computed(() => !!internalValue.value && !props.readonly && !props.disabled)
+const showClearButton = computed(() => props.clearable && !!internalValue.value && !props.readonly && !props.disabled)
 
 const countText = computed(() => {
   const length = internalValue.value?.length ?? 0

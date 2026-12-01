@@ -331,6 +331,14 @@ export const Loading: Story = {
   },
 }
 
+export const NotClearable: Story = {
+  parameters: noControls,
+  args: {
+    clearable: false,
+    modelValue: 'vue',
+  },
+}
+
 export const Invalid: Story = {
   parameters: noControls,
   args: {

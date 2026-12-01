@@ -20,6 +20,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   showTime: false,
   disabled: false,
   readonly: false,
+  clearable: true,
   invalid: false,
   placeholder: undefined,
   size: undefined,
@@ -96,6 +97,7 @@ const timeConfig = computed(() => {
           :rounded="rounded"
           :disabled="disabled"
           :readonly="readonly"
+          :clearable="clearable"
           @update:modelValue="(v: string | undefined) => onInput(v ?? '')"
           @keydown="(e: KeyboardEvent) => { if (e.key === 'Enter') onEnter(e); else if (e.key === 'Tab') onTab(e) }"
           @change="(v: string | undefined) => { if (!v) onClear() }"
