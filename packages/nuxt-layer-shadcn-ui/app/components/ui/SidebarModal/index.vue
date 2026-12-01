@@ -39,10 +39,12 @@ const emit = defineEmits<{
 
 // Each menu key doubles as a slot name (`#general`); default slot is the fallback.
 defineSlots<{
-  default?: (props: SidebarModalPaneSlotProps) => any
-  trigger?: () => any
-  header?: () => any
-  footer?: () => any
+  'default'?: (props: SidebarModalPaneSlotProps) => any
+  'trigger'?: () => any
+  'header'?: () => any
+  'footer'?: () => any
+  /** Trailing content inside each menu button, after the label. See `SidebarLayout`. */
+  'item-suffix'?: (props: { item: SidebarLayoutMenuItem }) => any
   [key: string]: ((props: any) => any) | undefined
 }>()
 
@@ -220,6 +222,16 @@ function onPointerDownOutside (event: Event) {
           #footer
         >
           <slot name="footer" />
+        </template>
+
+        <template
+          v-if="$slots['item-suffix']"
+          #item-suffix="{ item }"
+        >
+          <slot
+            name="item-suffix"
+            :item="item"
+          />
         </template>
 
         <slot

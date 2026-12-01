@@ -36,9 +36,11 @@ const emit = defineEmits<{
 }>()
 
 defineSlots<{
-  default?: () => any
-  header?: () => any
-  footer?: () => any
+  'default'?: () => any
+  'header'?: () => any
+  'footer'?: () => any
+  /** Trailing content inside each menu button, after the label. Hidden while icon-collapsed. */
+  'item-suffix'?: (props: { item: SidebarLayoutMenuItem }) => any
 }>()
 
 // The context `Sidebar` requires, without nesting `SidebarProvider` — whose
@@ -155,7 +157,17 @@ function onTabSelect (key: string) {
               :active="active"
               :emptyText="emptyText"
               @select="onSelect"
-            />
+            >
+              <template
+                v-if="$slots['item-suffix']"
+                #item-suffix="{ item }"
+              >
+                <slot
+                  name="item-suffix"
+                  :item="item"
+                />
+              </template>
+            </SidebarMenus>
           </ScrollArea>
         </SidebarContent>
 

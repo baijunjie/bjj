@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AdminLayoutProps } from './types'
+import type { AdminLayoutProps, AdminLayoutSidebarMenuItem } from './types'
 import SidebarBrand from './SidebarBrand.vue'
 import SidebarDropdown from './SidebarDropdown.vue'
 
@@ -12,10 +12,12 @@ withDefaults(defineProps<AdminLayoutProps>(), {
 })
 
 defineSlots<{
-  default?: () => any
-  header?: () => any
-  footer?: () => any
-  logo?: () => any
+  'default'?: () => any
+  'header'?: () => any
+  'footer'?: () => any
+  'logo'?: () => any
+  /** Trailing content inside each menu button, after the label. See `SidebarLayout`. */
+  'item-suffix'?: (props: { item: AdminLayoutSidebarMenuItem }) => any
 }>()
 </script>
 
@@ -44,6 +46,16 @@ defineSlots<{
           :menuItems="footerDropdown.menuItems"
         />
       </slot>
+    </template>
+
+    <template
+      v-if="$slots['item-suffix']"
+      #item-suffix="{ item }"
+    >
+      <slot
+        name="item-suffix"
+        :item="item"
+      />
     </template>
 
     <slot />

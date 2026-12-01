@@ -36,6 +36,10 @@ const emit = defineEmits<{
   select: [item: SidebarLayoutMenuItem]
 }>()
 
+defineSlots<{
+  'item-suffix'?: (props: { item: SidebarLayoutMenuItem }) => any
+}>()
+
 const route = useRoute()
 
 // In page mode this is the real provider's live state; the embedded fallback
@@ -153,11 +157,17 @@ function toDropdownItems (item: SidebarLayoutMenuItem): DropdownItem[] {
                   v-if="item.icon"
                   :name="item.icon"
                 />
-                <span>{{ item.label }}</span>
+                <span class="flex-1 truncate">
+                  {{ item.label }}
+                </span>
+                <slot
+                  name="item-suffix"
+                  :item="item"
+                />
                 <Icon
                   name="chevron-right"
                   class="
-                    ml-auto transition-transform duration-200
+                    transition-transform duration-200
                     group-data-[state=open]/collapsible:rotate-90
                   "
                 />
@@ -187,11 +197,23 @@ function toDropdownItems (item: SidebarLayoutMenuItem): DropdownItem[] {
                       :href="child.href"
                       unstyled
                     >
-                      <span>{{ child.label }}</span>
+                      <span class="flex-1 truncate">
+                        {{ child.label }}
+                      </span>
+                      <slot
+                        name="item-suffix"
+                        :item="child"
+                      />
                     </WebLink>
-                    <span v-else>
-                      {{ child.label }}
-                    </span>
+                    <template v-else>
+                      <span class="flex-1 truncate">
+                        {{ child.label }}
+                      </span>
+                      <slot
+                        name="item-suffix"
+                        :item="child"
+                      />
+                    </template>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
               </SidebarMenuSub>
@@ -217,11 +239,17 @@ function toDropdownItems (item: SidebarLayoutMenuItem): DropdownItem[] {
                 v-if="item.icon"
                 :name="item.icon"
               />
-              <span>{{ item.label }}</span>
+              <span class="flex-1 truncate">
+                {{ item.label }}
+              </span>
+              <slot
+                name="item-suffix"
+                :item="item"
+              />
               <Icon
                 v-if="isExternal(item.href!)"
                 name="external-link"
-                class="size-3.5 text-sidebar-foreground/50 ml-auto"
+                class="size-3.5 text-sidebar-foreground/50"
               />
             </WebLink>
             <template v-else>
@@ -229,7 +257,13 @@ function toDropdownItems (item: SidebarLayoutMenuItem): DropdownItem[] {
                 v-if="item.icon"
                 :name="item.icon"
               />
-              <span>{{ item.label }}</span>
+              <span class="flex-1 truncate">
+                {{ item.label }}
+              </span>
+              <slot
+                name="item-suffix"
+                :item="item"
+              />
             </template>
           </SidebarMenuButton>
 

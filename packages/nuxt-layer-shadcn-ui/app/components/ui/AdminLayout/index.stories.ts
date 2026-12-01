@@ -3,6 +3,7 @@ import type { AdminLayoutSidebarDropdownProfile, AdminLayoutSidebarMenuItem, Adm
 import AdminLayout from './index.vue'
 import Button from '../Button/index.vue'
 import Card from '../Card/index.vue'
+import Tag from '../Tag/index.vue'
 
 const variants = [ 'sidebar', 'floating', 'inset' ] as const
 const collapsibles = [ 'icon', 'offcanvas', 'none' ] as const
@@ -14,6 +15,7 @@ const menus: AdminLayoutSidebarMenuItem[] = [
     href: '#',
   },
   {
+    key: 'inbox',
     label: 'Inbox',
     icon: 'inbox',
     href: '#inbox',
@@ -234,4 +236,49 @@ export const Mobile: Story = {
   globals: {
     viewport: { value: 'mobile', isRotated: false },
   },
+}
+
+// `item-suffix` is forwarded to `SidebarLayout`; branch on the item to mark just one.
+export const ItemSuffix: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <AdminLayout
+    :menus="menus"
+    brandName="Acme Inc."
+  >
+    <template #item-suffix="{ item }">
+      <Tag
+        v-if="item.key === 'inbox'"
+        size="xs"
+        color="danger"
+      >
+        New
+      </Tag>
+    </template>
+
+    <div class="p-6">Page content</div>
+  </AdminLayout>
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: args => ({
+    components: { AdminLayout, Button, Card, Tag },
+    setup () {
+      return { args }
+    },
+    template: `
+      <AdminLayout v-bind="args">
+        <template #item-suffix="{ item }">
+          <Tag v-if="item.key === 'inbox'" size="xs" color="danger">New</Tag>
+        </template>
+        ${layoutContent}
+      </AdminLayout>
+    `,
+  }),
 }

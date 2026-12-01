@@ -7,6 +7,7 @@ import Button from '../Button/index.vue'
 import Icon from '../Icon/index.vue'
 import Input from '../Input/index.vue'
 import Switch from '../Switch/index.vue'
+import Tag from '../Tag/index.vue'
 import SidebarModal from './index.vue'
 
 const menus: SidebarLayoutMenuItem[] = [
@@ -454,6 +455,61 @@ export const CustomHeader: Story = {
 
           <template #footer>
             <Button variant="ghost" icon="log-out" class="justify-start">Sign out</Button>
+          </template>
+
+          <template #default="{ item }">
+            <h2 class="text-lg font-semibold">{{ item?.label }}</h2>
+          </template>
+        </SidebarModal>
+      </div>
+    `,
+  }),
+}
+
+// `item-suffix` is forwarded to `SidebarLayout`; branch on the item to mark just one.
+export const ItemSuffix: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <SidebarModal
+    v-model:visible="visible"
+    :menus="menus"
+    title="Settings"
+  >
+    <template #item-suffix="{ item }">
+      <Tag
+        v-if="item.key === 'connectors'"
+        size="xs"
+        color="primary"
+      >
+        Beta
+      </Tag>
+    </template>
+
+    <template #default="{ item }">
+      <h2 class="text-lg font-semibold">{{ item?.label }}</h2>
+    </template>
+  </SidebarModal>
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: () => ({
+    components: { SidebarModal, Button, Tag },
+    setup () {
+      const visible = ref(false)
+      return { visible, menus }
+    },
+    template: `
+      <div>
+        <Button @click="visible = true">Open Settings</Button>
+        <SidebarModal v-model:visible="visible" :menus="menus" title="Settings">
+          <template #item-suffix="{ item }">
+            <Tag v-if="item.key === 'connectors'" size="xs" color="primary">Beta</Tag>
           </template>
 
           <template #default="{ item }">

@@ -3,6 +3,7 @@ import type { SidebarLayoutMenuItem } from './types'
 import EventLog from '#storybook/EventLog.vue'
 import { useArgsModel } from '#storybook/argsModel'
 import Button from '../Button/index.vue'
+import Tag from '../Tag/index.vue'
 import SidebarLayout from './index.vue'
 
 const variants = [ 'sidebar', 'floating', 'inset' ] as const
@@ -39,6 +40,9 @@ const nestedMenus: SidebarLayoutMenuItem[] = [
     ],
   },
 ]
+
+// Per-item trailing content for the `item-suffix` demo, keyed by item key.
+const counts: Record<string, number> = { overview: 3, tutorials: 12, design: 1 }
 
 const paneTemplate = `
   <div class="space-y-3">
@@ -307,6 +311,61 @@ export const SidebarFooter: Story = {
 
         <template #footer>
           <Button variant="ghost" icon="log-out" class="justify-start">Sign out</Button>
+        </template>
+
+        <div class="text-sm text-muted-foreground">Pane for {{ active }}</div>
+      </SidebarLayout>
+    `,
+  }),
+}
+
+// `item-suffix` renders inside the menu button after the label — parents,
+// children and leaves alike — and hides while the sidebar is icon-collapsed.
+export const ItemSuffix: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <SidebarLayout
+    v-model:active="active"
+    embedded
+    :menus="menus"
+    contentClass="p-6"
+  >
+    <template #item-suffix="{ item }">
+      <Tag
+        v-if="counts[item.key]"
+        size="xs"
+        rounded
+      >
+        {{ counts[item.key] }}
+      </Tag>
+    </template>
+
+    <div class="text-sm text-muted-foreground">Pane for {{ active }}</div>
+  </SidebarLayout>
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: () => ({
+    components: { SidebarLayout, Tag },
+    setup () {
+      const active = ref('intro')
+      return { active, nestedMenus, counts }
+    },
+    template: `
+      <SidebarLayout
+        v-model:active="active"
+        embedded
+        :menus="nestedMenus"
+        contentClass="p-6"
+      >
+        <template #item-suffix="{ item }">
+          <Tag v-if="counts[item.key]" size="xs" rounded>{{ counts[item.key] }}</Tag>
         </template>
 
         <div class="text-sm text-muted-foreground">Pane for {{ active }}</div>
