@@ -50,6 +50,7 @@ function onOpenChange (value: boolean) {
   <TooltipProvider
     :delayDuration="isMobile ? 0 : 300"
     :disableClosingTrigger="disableClosingTrigger || isMobile"
+    ignoreNonKeyboardFocus
   >
     <ShadcnTooltip
       :open="mobileOpen"
