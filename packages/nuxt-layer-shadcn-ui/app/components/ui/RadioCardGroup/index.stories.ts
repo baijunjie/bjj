@@ -103,6 +103,11 @@ export const WithDisabledOption: Story = {
   }),
 }
 
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true },
+}
+
 export const Disabled: Story = {
   parameters: noControls,
   args: {

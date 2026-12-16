@@ -117,6 +117,11 @@ export const Invalid: Story = {
   },
 }
 
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true, modelValue: true },
+}
+
 export const Disabled: Story = {
   parameters: {
     ...noControls,

@@ -66,6 +66,10 @@ defineSlots<{
 
 const open = ref(false)
 
+watch(() => props.disabled || readonlyActive.value, blocked => {
+  if (blocked) open.value = false
+})
+
 watch(open, value => {
   if (value && (props.disabled || readonlyActive.value)) {
     open.value = false
@@ -127,6 +131,7 @@ function isSelected (value: TValue): boolean {
 }
 
 function handleSelect (optionValue: TValue) {
+  if (props.disabled || readonlyActive.value) return
   if (props.multiple && Array.isArray(props.modelValue)) {
     const current = props.modelValue
     const newValue = current.includes(optionValue)
@@ -210,11 +215,10 @@ function handleClear (event: MouseEvent) {
     <PopoverTrigger asChild>
       <InputGroup
         role="combobox"
-        tabindex="0"
         :aria-expanded="open"
         :aria-invalid="isInvalid || undefined"
         :aria-readonly="readonlyActive || undefined"
-        :data-disabled="disabled || undefined"
+        :aria-disabled="disabled || undefined"
         :data-state="open ? 'open' : 'closed'"
         :data-control-size="size"
         :class="cn(
@@ -229,9 +233,10 @@ function handleClear (event: MouseEvent) {
             data-[state=open]:ring-[3px]
           `,
           rounded && 'rounded-full',
-          readonlyActive ? 'cursor-default' : 'cursor-pointer',
+          readonlyActive ? 'cursor-text select-text' : 'cursor-pointer',
         )"
-        v-bind="{ ...formItemAttrs($attrs), ...$attrs }"
+        v-bind="{ ...formItemAttrs($attrs), ...$attrs, ...formControlAttrs(disabled, readonlyActive) }"
+        :tabindex="disabled || readonlyActive ? undefined : ($attrs.tabindex as number | undefined) ?? 0"
         @click.capture="handleTriggerClickCapture"
       >
         <span
@@ -284,6 +289,7 @@ function handleClear (event: MouseEvent) {
           </InputGroupButton>
         </InputGroupAddon>
         <InputGroupAddon
+          v-if="!readonlyActive || disabled"
           align="inline-end"
           class="pr-(--control-px)"
         >

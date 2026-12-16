@@ -216,6 +216,11 @@ export const Sizes: Story = {
   }),
 }
 
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true, modelValue: 'item-3', autoLoad: true },
+}
+
 export const Disabled: Story = {
   parameters: noControls,
   args: {

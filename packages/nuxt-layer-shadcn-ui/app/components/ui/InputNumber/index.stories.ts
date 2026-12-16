@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import EventLog from '#storybook/EventLog.vue'
-import { useArgsModel } from '#storybook/argsModel'
+import { useArgsModel, useLocalArgsModel } from '#storybook/argsModel'
+import Icon from '../Icon/index.vue'
 import InputNumber from './index.vue'
 
 const aligns = [ 'left', 'center', 'right' ] as const
@@ -16,6 +17,7 @@ const meta = {
     max: { control: 'number' },
     step: { control: 'number' },
     placeholder: { control: 'text' },
+    variant: { control: 'select', options: [ 'stepper', 'plain' ]},
     showButtons: { control: 'boolean' },
     align: { control: 'select', options: aligns },
     size: { control: 'select', options: sizes },
@@ -30,10 +32,11 @@ const meta = {
     id: '',
     min: undefined,
     max: undefined,
-    step: 1,
+    step: undefined,
     placeholder: '',
+    variant: 'stepper',
     showButtons: true,
-    align: 'center',
+    align: undefined,
     size: 'default',
     rounded: false,
     readonly: false,
@@ -45,11 +48,14 @@ const meta = {
     const onUpdate = useArgsModel()
     return {
       components: { InputNumber },
-      setup: () => ({ args, onUpdate }),
+      setup: () => ({
+        args,
+        value: useLocalArgsModel(() => args.modelValue, onUpdate),
+      }),
       template: `
         <div class="space-y-2">
-          <InputNumber v-bind="args" @update:modelValue="onUpdate" />
-          <div class="text-sm text-muted-foreground">Value: {{ args.modelValue }}</div>
+          <InputNumber v-bind="args" v-model="value" />
+          <div class="text-sm text-muted-foreground">Value: {{ value }}</div>
         </div>
       `,
     }
@@ -62,6 +68,41 @@ type Story = StoryObj<typeof meta>
 const noControls = { controls: { disable: true }} satisfies Story['parameters']
 
 export const Default: Story = {}
+
+export const Plain: Story = {
+  parameters: noControls,
+  args: { variant: 'plain', modelValue: 42 },
+}
+
+export const PlainWithSuffixIcon: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <InputNumber v-model="value" variant="plain" aria-label="Quantity">
+    <template #suffix>
+      <Icon name="package" aria-hidden="true" />
+    </template>
+  </InputNumber>
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: () => ({
+    components: { InputNumber, Icon },
+    setup: () => ({ value: ref(42) }),
+    template: `
+      <InputNumber v-model="value" variant="plain" aria-label="Quantity" class="max-w-xs">
+        <template #suffix>
+          <Icon name="package" aria-hidden="true" />
+        </template>
+      </InputNumber>
+    `,
+  }),
+}
 
 export const WithMinMax: Story = {
   parameters: noControls,

@@ -38,9 +38,17 @@ const emit = defineEmits<{
   'update:modelValue': [value: Date | string | number | null]
 }>()
 
+const picker = useTemplateRef('picker')
+const blocked = computed(() => props.disabled || props.readonly)
+watch(blocked, value => {
+  if (value) picker.value?.closeMenu()
+})
+
 const model = computed({
   get: () => props.modelValue,
-  set: value => emit('update:modelValue', value ?? null),
+  set: value => {
+    if (!blocked.value) emit('update:modelValue', value ?? null)
+  },
 })
 
 const T = useTranslations('components.ui.DatePicker')
@@ -69,7 +77,9 @@ const timeConfig = computed(() => {
 
 <template>
   <VueDatePicker
+    ref="picker"
     v-model="model"
+    :inert="disabled"
     v-bind="$attrs"
     :class="props.class"
     :locale="dateFnsLocale"
@@ -99,16 +109,17 @@ const timeConfig = computed(() => {
           :readonly="readonly"
           :clearable="clearable"
           @update:modelValue="(v: string | undefined) => onInput(v ?? '')"
-          @keydown="(e: KeyboardEvent) => { if (e.key === 'Enter') onEnter(e); else if (e.key === 'Tab') onTab(e) }"
+          @keydown="(e: KeyboardEvent) => { if (blocked) return; if (e.key === 'Enter') onEnter(e); else if (e.key === 'Tab') onTab(e) }"
           @change="(v: string | undefined) => { if (!v) onClear() }"
-          @blur="onBlur"
-          @focus="() => { onFocus(); openMenu() }"
+          @blur="!blocked && onBlur()"
+          @focus="() => { if (!blocked) { onFocus(); openMenu() } }"
         >
           <template #prefix>
             <Icon
               name="calendar-days"
-              class="text-muted-foreground cursor-pointer"
-              @click="openMenu"
+              class="text-muted-foreground"
+              :class="{ 'cursor-pointer': !blocked }"
+              @click="!blocked && openMenu()"
             />
           </template>
         </Input>

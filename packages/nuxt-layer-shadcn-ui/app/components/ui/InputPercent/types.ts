@@ -1,3 +1,11 @@
-import type { InputNumberProps } from '../InputNumber/types'
+import type { InputNumberProps, InputNumberVariant } from '../InputNumber/types'
 
-export interface InputPercentProps extends /* @vue-ignore */ Pick<InputNumberProps, 'readonly' | 'disabled' | 'invalid' | 'align' | 'size' | 'rounded' | 'class'> {}
+export interface InputPercentProps extends /* @vue-ignore */ Pick<InputNumberProps, 'readonly' | 'invalid' | 'align' | 'size' | 'rounded' | 'class'> {
+  variant?: InputNumberVariant
+  locale?: string
+  name?: string
+  disabled?: boolean
+  min?: number
+  max?: number
+  step?: number
+}

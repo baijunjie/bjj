@@ -71,6 +71,7 @@ const slots = defineSlots<{
     :asChild="isLink"
     :type="isLink ? undefined : 'button'"
     :disabled="loading || disabled"
+    v-bind="formControlAttrs(loading || disabled)"
   >
     <component
       :is="isLink ? WebLink : 'span'"

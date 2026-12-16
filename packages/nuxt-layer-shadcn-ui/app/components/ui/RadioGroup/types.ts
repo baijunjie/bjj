@@ -7,7 +7,7 @@ export interface RadioGroupItem {
 export interface RadioGroupProps {
   modelValue?: string
   items?: RadioGroupItem[]
-  /** Keep the value visible and focusable but prevent changing it */
+  /** Keep the value visible without accepting focus or edits */
   readonly?: boolean
   disabled?: boolean
   invalid?: boolean

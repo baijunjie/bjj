@@ -20,7 +20,9 @@ function handleClickCapture (event: Event) {
 <template>
   <ShadcnCheckbox
     v-slot="{ state }"
-    v-bind="formItemAttrs($attrs)"
+    :disabled="disabled"
+    v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
+    :inert="disabled || readonly"
     :aria-invalid="isInvalid || undefined"
     :aria-readonly="readonly || undefined"
     class="

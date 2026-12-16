@@ -41,6 +41,9 @@ const internalError = ref('')
 const internalFileList = ref<UploadFile[]>([])
 
 const previewVisible = ref(false)
+watch(() => props.disabled, disabled => {
+  if (disabled) previewVisible.value = false
+})
 const previewFileItem = ref<UploadFile | null>(null)
 
 const draggingUid = ref<string | number | null>(null)
@@ -190,7 +193,7 @@ function makeTriggerClass (base: string, idleHover: string) {
     base,
     isInvalid.value ? 'border-danger' : idleHover,
     isDragOver.value && !isInvalid.value && 'border-primary bg-primary/5',
-    (props.disabled || reachedMax.value) && disabledClass,
+    !props.disabled && reachedMax.value && disabledClass,
   )
 }
 
@@ -270,7 +273,7 @@ function reportError (err: Error) {
 }
 
 async function processFiles (files: File[]) {
-  if (!files.length) return
+  if (!canPickMore.value || !files.length) return
   internalError.value = ''
 
   let candidates = files
@@ -321,7 +324,7 @@ async function processFiles (files: File[]) {
     }
   }
 
-  if (!accepted.length) return
+  if (!canPickMore.value || !accepted.length) return
 
   const entries: UploadFile[] = accepted.map((raw, i) => {
     const isFile = raw instanceof File
@@ -494,7 +497,11 @@ async function onDrop (e: DragEvent) {
 </script>
 
 <template>
-  <div :class="rootClass">
+  <div
+    class="choice-control"
+    :class="rootClass"
+    v-bind="formControlAttrs(disabled, readonly)"
+  >
     <!-- Hidden native input -->
     <input
       ref="inputRef"
@@ -502,7 +509,7 @@ async function onDrop (e: DragEvent) {
       class="hidden"
       :accept="accept"
       :multiple="multiple"
-      :disabled="disabled"
+      :disabled="disabled || readonly"
       :webkitdirectory="directory || undefined"
       @change="onInputChange"
     >

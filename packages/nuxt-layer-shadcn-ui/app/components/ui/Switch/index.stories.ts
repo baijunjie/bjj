@@ -40,6 +40,11 @@ const noControls = { controls: { disable: true }} satisfies Story['parameters']
 
 export const Default: Story = {}
 
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true },
+}
+
 export const Disabled: Story = {
   parameters: {
     ...noControls,

@@ -43,6 +43,7 @@ const formItemAttrs = useFormItemControl({ labelable: false })
 /** Attributes of the editable element; ProseMirror stringifies every value, so unset ones are dropped */
 const editorAttributes = computed(() => {
   const attrs: Record<string, string> = { 'class': 'rich-text', 'aria-multiline': 'true' }
+  if (props.readonly) attrs['aria-readonly'] = 'true'
   for (const [ key, value ] of Object.entries(formItemAttrs({}))) {
     if (value !== undefined) attrs[key] = value
   }
@@ -85,10 +86,11 @@ const uploadingCount = ref(0)
 /** Uploads the images and inserts them at `pos`, or at the selection when omitted */
 async function uploadImages (files: File[], pos?: number) {
   const upload = props.uploadImage
-  if (!upload) return
+  if (!upload || !editable.value) return
   uploadingCount.value++
   try {
     const urls = await Promise.all(files.map(file => upload(file)))
+    if (!editable.value) return
     const images = urls.map(src => ({ type: 'image', attrs: { src }}))
     const chain = editor.value?.chain().focus()
     if (pos === undefined) chain?.insertContent(images).run()
@@ -182,7 +184,9 @@ const mergedClass = computed(() => cn(
   `,
   // Half a single-line control's height, as on Textarea, however tall the editor is.
   props.rounded ? 'rounded-[calc(var(--control-height)/2)]' : 'rounded-md',
-  props.disabled && 'cursor-not-allowed opacity-50',
+  props.readonly && !props.disabled && `
+    pr-[calc(var(--control-icon)+var(--control-px))]
+  `,
   props.class,
 ))
 
@@ -193,7 +197,11 @@ defineExpose({
 </script>
 
 <template>
-  <div :data-control-size="size">
+  <div
+    class="multiline-control"
+    :data-control-size="size"
+    v-bind="formControlAttrs(disabled, readonly)"
+  >
     <div
       :class="mergedClass"
       :aria-invalid="isInvalid || undefined"

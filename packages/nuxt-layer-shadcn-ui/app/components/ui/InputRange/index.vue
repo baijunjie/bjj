@@ -36,11 +36,15 @@ const end = computed({
 </script>
 
 <template>
-  <div class="gap-2 flex items-center">
+  <div
+    class="gap-2 flex items-center"
+    v-bind="formControlAttrs(disabled)"
+  >
     <component
       :is="inputComponent"
       v-model="start"
       v-bind="$attrs"
+      :disabled="disabled"
       :min="min"
       :max="end ?? max"
       :placeholder="startPlaceholder || T('startPlaceholder')"
@@ -53,6 +57,7 @@ const end = computed({
       :is="inputComponent"
       v-model="end"
       v-bind="$attrs"
+      :disabled="disabled"
       :min="start ?? min"
       :max="max"
       :placeholder="endPlaceholder || T('endPlaceholder')"

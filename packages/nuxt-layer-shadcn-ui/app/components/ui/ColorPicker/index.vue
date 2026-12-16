@@ -99,15 +99,21 @@ watch(() => props.modelValue, value => {
   if (!editing.value) draft.value = value ?? ''
 })
 
+watch(() => props.disabled || props.readonly, blocked => {
+  if (blocked) handleTextBlur()
+})
+
 function update (value: string) {
   if (value !== props.modelValue?.toLowerCase()) emit('update:modelValue', value)
 }
 
 function handlePickerInput (event: Event) {
+  if (props.disabled || props.readonly) return
   emit('update:modelValue', (event.target as HTMLInputElement).value)
 }
 
 function handlePickerChange (event: Event) {
+  if (props.disabled || props.readonly) return
   emit('change', (event.target as HTMLInputElement).value)
 }
 
@@ -142,7 +148,7 @@ function handleTextBlur () {
   <div
     data-slot="color-picker"
     :data-control-size="size"
-    :data-disabled="disabled || undefined"
+    v-bind="formControlAttrs(disabled, readonly)"
     :class="cn(
       `
         border-input shadow-xs pl-1
@@ -164,17 +170,13 @@ function handleTextBlur () {
         has-[[aria-invalid=true]]:ring-destructive/20
         dark:has-[[aria-invalid=true]]:ring-destructive/40
       `,
-      'data-disabled:cursor-not-allowed data-disabled:opacity-50',
       props.class,
     )"
   >
     <label
       :class="[
-        `
-          size-[calc(var(--control-height)-(--spacing(2)))] relative shrink-0
-          cursor-pointer
-          in-data-disabled:pointer-events-none
-        `,
+        `size-[calc(var(--control-height)-(--spacing(2)))] relative shrink-0`,
+        readonly ? 'cursor-default' : 'cursor-pointer',
         swatchRadius,
       ]"
     >
@@ -201,12 +203,19 @@ function handleTextBlur () {
         type="color"
         class="sr-only"
         :value="pickerValue"
-        :disabled="disabled"
+        :disabled="disabled || readonly"
         :aria-label="T('pick')"
         @input="handlePickerInput"
         @change="handlePickerChange"
       >
     </label>
+    <input
+      v-if="readonly && !disabled && $attrs.name"
+      type="hidden"
+      :name="String($attrs.name)"
+      :form="($attrs.form as string | undefined)"
+      :value="draft"
+    >
     <input
       type="text"
       :value="draft"
@@ -218,13 +227,14 @@ function handleTextBlur () {
         disabled:cursor-not-allowed
       "
       v-bind="{ ...formItemAttrs($attrs), ...$attrs }"
-      :disabled="disabled"
+      :disabled="disabled || readonly"
+      :readonly="readonly"
       :aria-invalid="isInvalid || undefined"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
       data-1p-ignore
-      @focus="editing = true"
+      @focus="editing = !readonly"
       @blur="handleTextBlur"
       @input="handleTextInput"
       @change="handleTextChange"

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import EventLog from '#storybook/EventLog.vue'
-import { useArgsModel } from '#storybook/argsModel'
+import { useArgsModel, useLocalArgsModel } from '#storybook/argsModel'
 import InputCurrency from '../InputCurrency/index.vue'
 import InputRange from './index.vue'
 
@@ -18,6 +18,7 @@ const meta = {
     endPlaceholder: { control: 'text' },
     size: { control: 'select', options: sizes },
     rounded: { control: 'boolean' },
+    variant: { control: 'select', options: [ 'stepper', 'plain' ]},
     readonly: { control: 'boolean' },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
@@ -32,6 +33,7 @@ const meta = {
     endPlaceholder: '',
     size: 'default',
     rounded: false,
+    variant: 'stepper',
     readonly: false,
     disabled: false,
     invalid: false,
@@ -42,15 +44,19 @@ const meta = {
     const onUpdateEnd = useArgsModel('end')
     return {
       components: { InputRange },
-      setup: () => ({ args, onUpdateStart, onUpdateEnd }),
+      setup: () => ({
+        args,
+        start: useLocalArgsModel(() => args.start, onUpdateStart),
+        end: useLocalArgsModel(() => args.end, onUpdateEnd),
+      }),
       template: `
         <div class="max-w-md">
           <InputRange
             v-bind="args"
-            @update:start="onUpdateStart"
-            @update:end="onUpdateEnd"
+            v-model:start="start"
+            v-model:end="end"
           />
-          <div class="mt-2 text-sm text-muted-foreground">Start: {{ args.start }}, End: {{ args.end }}</div>
+          <div class="mt-2 text-sm text-muted-foreground">Start: {{ start }}, End: {{ end }}</div>
         </div>
       `,
     }
@@ -63,6 +69,11 @@ type Story = StoryObj<typeof meta>
 const noControls = { controls: { disable: true }} satisfies Story['parameters']
 
 export const Default: Story = {}
+
+export const Plain: Story = {
+  parameters: noControls,
+  args: { variant: 'plain' },
+}
 
 export const CustomBounds: Story = {
   parameters: noControls,
@@ -99,6 +110,11 @@ export const Sizes: Story = {
       </div>
     `,
   }),
+}
+
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true, start: 20, end: 50 },
 }
 
 export const Disabled: Story = {

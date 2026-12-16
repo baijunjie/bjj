@@ -127,19 +127,33 @@ const mergedClass = computed(() =>
       : '',
     // Half a single-line control's height, so more lines don't round it further.
     props.rounded && 'rounded-[calc(var(--control-height)/2)]',
+    props.readonly && !props.disabled && `
+      pr-[calc(var(--control-px)*2+var(--control-icon))]
+    `,
     props.class,
   ),
 )
 </script>
 
 <template>
-  <div :data-control-size="size">
+  <div
+    class="multiline-control"
+    :data-control-size="size"
+    v-bind="formControlAttrs(disabled, readonly)"
+  >
+    <input
+      v-if="readonly && !disabled && $attrs.name"
+      type="hidden"
+      :name="String($attrs.name)"
+      :form="($attrs.form as string | undefined)"
+      :value="internalValue"
+    >
     <ShadcnTextarea
       :modelValue="modelValue"
       :rows="rows"
       :maxlength="maxlength"
       :readonly="readonly"
-      :disabled="disabled"
+      :disabled="disabled || readonly"
       :class="mergedClass"
       :style="heightStyle"
       :aria-invalid="isInvalid || undefined"

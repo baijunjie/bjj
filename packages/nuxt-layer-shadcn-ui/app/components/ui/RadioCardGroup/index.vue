@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReadonlyGroup from '../RadioGroup/ReadonlyGroup.vue'
 import {
   RadioGroup as ShadcnRadioGroup,
   RadioGroupItem as ShadcnRadioGroupItem,
@@ -23,7 +24,7 @@ const emit = defineEmits<{
 const model = computed({
   get: () => props.modelValue,
   set: value => {
-    if (value !== undefined) emit('update:modelValue', value)
+    if (!props.disabled && !props.readonly && value !== undefined) emit('update:modelValue', value)
   },
 })
 
@@ -51,7 +52,7 @@ const cardClass = (optionDisabled?: boolean) =>
       gap-3 rounded-lg border-border px-4 py-3
       has-data-[state=checked]:border-primary
       flex items-center border transition-colors
-      has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50
+      has-data-disabled:cursor-not-allowed
     `,
     props.readonly ? 'cursor-default' : 'cursor-pointer',
     optionDisabled
@@ -67,7 +68,9 @@ const cardClass = (optionDisabled?: boolean) =>
 <template>
   <ShadcnRadioGroup
     v-model="model"
-    v-bind="formItemAttrs($attrs)"
+    class="choice-control"
+    :as="readonly ? ReadonlyGroup : undefined"
+    v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
     :disabled="disabled"
     :class="mergedClass"
     :aria-readonly="readonly || undefined"
@@ -77,9 +80,11 @@ const cardClass = (optionDisabled?: boolean) =>
     <label
       v-for="option in options"
       :key="option.value"
+      v-bind="formControlAttrs(option.disabled)"
       :class="cardClass(option.disabled)"
     >
       <ShadcnRadioGroupItem
+        :inert="readonly"
         :value="option.value"
         :disabled="option.disabled"
         :aria-invalid="isInvalid || undefined"

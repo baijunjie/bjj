@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReadonlyGroup from './ReadonlyGroup.vue'
 import {
   RadioGroup as ShadcnRadioGroup,
   RadioGroupItem as ShadcnRadioGroupItem,
@@ -29,7 +30,7 @@ defineSlots<{
 const model = computed({
   get: () => props.modelValue,
   set: value => {
-    if (value !== undefined) emit('update:modelValue', value)
+    if (!props.disabled && !props.readonly && value !== undefined) emit('update:modelValue', value)
   },
 })
 
@@ -64,7 +65,9 @@ const mergedClass = computed(() => cn(
 <template>
   <ShadcnRadioGroup
     v-model="model"
-    v-bind="formItemAttrs($attrs)"
+    class="choice-control"
+    :as="readonly ? ReadonlyGroup : undefined"
+    v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
     :disabled="disabled"
     :orientation="orientation"
     :class="mergedClass"
@@ -75,15 +78,17 @@ const mergedClass = computed(() => cn(
     <label
       v-for="item in items"
       :key="item.value"
+      v-bind="formControlAttrs(item.disabled)"
       :class="cn(
         `
           gap-2 flex items-center
-          has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50
+          has-data-disabled:cursor-not-allowed
         `,
         readonly ? 'cursor-default' : 'cursor-pointer',
       )"
     >
       <ShadcnRadioGroupItem
+        :inert="readonly"
         :value="item.value"
         :disabled="item.disabled"
         :aria-invalid="isInvalid || undefined"

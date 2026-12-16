@@ -31,7 +31,7 @@ export interface SearchSelectProps<V extends string | number = string, M = unkno
   size?: ControlSize
   /** Fully rounded (pill) corners, as on Button */
   rounded?: boolean
-  /** Keep the value visible and focusable but prevent changing it */
+  /** Keep the value visible without accepting focus or edits */
   readonly?: boolean
   disabled?: boolean
   /** Show a clear button when a value is selected. Defaults to `true`. */

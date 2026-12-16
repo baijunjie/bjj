@@ -84,7 +84,7 @@ function clearInput () {
 <template>
   <InputGroup
     :class="groupClass"
-    :data-disabled="disabled || undefined"
+    v-bind="formControlAttrs(disabled, readonly)"
     :data-control-size="size"
   >
     <InputGroupAddon
@@ -94,12 +94,19 @@ function clearInput () {
     >
       <slot name="prefix" />
     </InputGroupAddon>
+    <input
+      v-if="readonly && !disabled && $attrs.name"
+      type="hidden"
+      :name="String($attrs.name)"
+      :form="($attrs.form as string | undefined)"
+      :value="internalValue"
+    >
     <InputGroupInput
       :modelValue="internalValue"
       :class="inputClass"
       v-bind="{ ...formItemAttrs($attrs), ...$attrs }"
       :readonly="readonly"
-      :disabled="disabled"
+      :disabled="disabled || readonly"
       :maxlength="maxlength"
       :aria-invalid="isInvalid || undefined"
       :data-1p-ignore="autocomplete === 'off' || !autocomplete ? true : undefined"

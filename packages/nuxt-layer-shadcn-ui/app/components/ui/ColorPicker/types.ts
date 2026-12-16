@@ -32,6 +32,7 @@ export interface ColorPickerProps {
   size?: ControlSize
   /** Fully rounded (pill) corners, as on Button */
   rounded?: boolean
+  readonly?: boolean
   disabled?: boolean
   invalid?: boolean
   class?: ClassValue

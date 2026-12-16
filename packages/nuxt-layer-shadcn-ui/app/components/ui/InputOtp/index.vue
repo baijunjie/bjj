@@ -27,7 +27,7 @@ function handleComplete (values: string[]) {
   emit('complete', values.join(''))
 }
 
-// The native readonly attribute blocks typing and pasting, but PinInput
+// The native readonly attribute blocks typing, but PinInput
 // mutates the model directly on Backspace/Delete, so intercept them here
 function handleKeydownCapture (event: KeyboardEvent) {
   if (props.readonly && (event.key === 'Backspace' || event.key === 'Delete')) {
@@ -36,7 +36,13 @@ function handleKeydownCapture (event: KeyboardEvent) {
   }
 }
 
+// PinInput distributes a paste across slots even on native readonly inputs.
+function handlePasteCapture (event: ClipboardEvent) {
+  if (props.readonly) event.stopPropagation()
+}
+
 function handleUpdate (value: string[]) {
+  if (props.disabled || props.readonly) return
   emit('update:modelValue', value.join(''))
 }
 
@@ -46,16 +52,20 @@ function handleUpdate (value: string[]) {
   <PinInput
     :modelValue="modelValue.split('')"
     :disabled="disabled"
+    v-bind="formControlAttrs(disabled, readonly)"
+    :data-control-size="size"
+    @paste.capture="handlePasteCapture"
     @update:modelValue="handleUpdate"
     @complete="handleComplete"
     @keydown.capture="handleKeydownCapture"
   >
-    <PinInputGroup :data-control-size="size">
+    <PinInputGroup>
       <PinInputSlot
         v-for="(_, index) in length"
         :key="index"
         :index="index"
         :readonly="readonly || undefined"
+        :disabled="disabled || readonly"
         :aria-invalid="isInvalid || undefined"
         :class="[
           `

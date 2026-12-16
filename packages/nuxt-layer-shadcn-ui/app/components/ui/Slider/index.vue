@@ -17,6 +17,7 @@ const internalModel = computed({
     return props.modelValue ?? [ 0 ]
   },
   set: (value: number[]) => {
+    if (props.disabled || props.readonly) return
     emit('update:modelValue', isSingleValue.value ? (value[0] ?? 0) : value)
   },
 })
@@ -43,6 +44,9 @@ function handleKeydownCapture (event: KeyboardEvent) {
 <template>
   <ShadcnSlider
     v-model="internalModel"
+    :disabled="disabled"
+    v-bind="formControlAttrs(disabled, readonly)"
+    :inert="disabled || readonly"
     :data-readonly="readonly ? '' : undefined"
     @pointerdown.capture="handlePointerdownCapture"
     @keydown.capture="handleKeydownCapture"

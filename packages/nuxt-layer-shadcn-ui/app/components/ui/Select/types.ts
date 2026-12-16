@@ -18,7 +18,7 @@ export type SelectBaseProps<V extends string | number = string, M = unknown> = {
   size?: ControlSize
   /** Fully rounded (pill) corners, as on Button */
   rounded?: boolean
-  /** Keep the value visible and focusable but prevent changing it */
+  /** Keep the value visible without accepting focus or edits */
   readonly?: boolean
   disabled?: boolean
   invalid?: boolean

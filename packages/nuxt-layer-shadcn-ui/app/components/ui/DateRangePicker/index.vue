@@ -134,7 +134,10 @@ const endMaxDate = computed(() => {
 </script>
 
 <template>
-  <div :class="cn('gap-2 flex items-center', props.class)">
+  <div
+    :class="cn('gap-2 flex items-center', props.class)"
+    v-bind="formControlAttrs(disabled)"
+  >
     <DatePicker
       v-model="start"
       :showTime="showTime"

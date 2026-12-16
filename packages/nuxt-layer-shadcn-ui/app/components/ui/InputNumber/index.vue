@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from 'reka-ui'
 import {
   NumberField,
   NumberFieldContent,
@@ -16,12 +17,13 @@ const props = withDefaults(defineProps<InputNumberProps>(), {
   modelValue: undefined,
   min: undefined,
   max: undefined,
-  step: 1,
+  step: undefined,
   readonly: false,
   disabled: false,
+  variant: 'stepper',
   showButtons: true,
   placeholder: undefined,
-  align: 'center',
+  align: undefined,
   size: undefined,
   rounded: false,
   invalid: false,
@@ -34,12 +36,15 @@ const emit = defineEmits<{
 
 const slots = defineSlots<{
   prefix?: () => any
+  /** Icon or text inside the field, after the value. */
   suffix?: () => any
 }>()
 
 const model = computed({
   get: () => props.modelValue,
-  set: value => emit('update:modelValue', value),
+  set: value => {
+    if (!props.readonly && !props.disabled) emit('update:modelValue', value)
+  },
 })
 
 const isInvalid = useFormItemInvalid(() => props.invalid)
@@ -98,7 +103,7 @@ const inputClass = computed(() =>
       h-full flex-1 rounded-none border-0 px-(--control-px) shadow-none
       focus-visible:ring-0
     `,
-    alignClass[props.align],
+    alignClass[props.align ?? (props.variant === 'plain' ? 'left' : 'center')],
     // An addon already separates the value from that edge, so tighten the gap next to it.
     slots.prefix && 'pl-(--control-gap)',
     slots.suffix && 'pr-(--control-gap)',
@@ -113,20 +118,79 @@ const addonClass = computed(() =>
       leading-(--control-line-height) select-none
       [&>svg]:size-(--control-icon)
     `,
-    props.disabled && 'opacity-50',
+    props.readonly && 'select-text',
   ),
 )
 
 // The stepper buttons pad the content edges themselves; without them the addon does it.
+const showSteppers = computed(() => props.variant === 'stepper' && props.showButtons && !props.readonly)
 const prefixClass = computed(() =>
-  cn(addonClass.value, !props.showButtons && 'pl-(--control-px)'),
+  cn(addonClass.value, !showSteppers.value && 'pl-(--control-px)'),
 )
 const suffixClass = computed(() =>
-  cn(addonClass.value, !props.showButtons && 'pr-(--control-px)'),
+  cn(addonClass.value, !showSteppers.value && 'pr-(--control-px)'),
 )
+
+// Validate the inserted text, not the whole formatted value: existing
+// grouping separators, currency symbols and percent signs must survive.
+const locale = useLocale()
+const attrs = useAttrs()
+const decimal = computed(() => new Intl.NumberFormat(
+  typeof attrs.locale === 'string' ? attrs.locale : locale.value,
+).formatToParts(1.1).find(part => part.type === 'decimal')?.value ?? '.')
+
+function snapshot (input: HTMLInputElement) {
+  return { value: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }
+}
+
+let composition: ReturnType<typeof snapshot> | undefined
+
+function validInsertion (text: string, before: ReturnType<typeof snapshot>) {
+  const separator = decimal.value
+  const rest = before.value.slice(0, before.start) + before.value.slice(before.end)
+  const digits = rest.includes(separator) ? text : text.replace(separator, '')
+  return !/[^0-9]/.test(digits)
+}
+
+function handleBeforeInput (event: InputEvent) {
+  // Reka validates the unchanged value on Backspace, trapping invalid text.
+  if (event.inputType.startsWith('delete')) {
+    event.stopPropagation()
+    return
+  }
+  if (event.isComposing || composition || !event.inputType.startsWith('insert')) return
+  const text = event.data ?? event.dataTransfer?.getData('text/plain')
+  if (text && !validInsertion(text, snapshot(event.target as HTMLInputElement))) event.preventDefault()
+}
+
+function handleCompositionStart (event: CompositionEvent) {
+  composition = snapshot(event.target as HTMLInputElement)
+}
+
+function handleCompositionEnd (event: CompositionEvent) {
+  // IME edits are not cancelable. Restore the original selection and sync
+  // Reka's draft if the committed text isn't a valid numeric insertion.
+  const before = composition
+  composition = undefined
+  if (!before || validInsertion(event.data, before)) return
+  const input = event.target as HTMLInputElement
+  input.value = before.value
+  input.setSelectionRange(before.start, before.end)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+// Reka handles Home/End and wheel before the native readonly check.
+// Leave browser defaults intact for caret movement and selection.
+function guardReadonly (event: Event) {
+  if (!props.readonly) return
+  if (event instanceof KeyboardEvent && ![ 'Home', 'End', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Enter' ].includes(event.key)) return
+  event.stopPropagation()
+}
 
 // Clicking an addon should feel like clicking the field itself.
 function focusInput (event: MouseEvent) {
+  if (props.readonly || props.disabled) return
+  if (event.target instanceof Element && event.target.closest('button, a')) return
   const addon = event.currentTarget as HTMLElement
   addon.parentElement?.querySelector('input')?.focus()
 }
@@ -136,19 +200,22 @@ function focusInput (event: MouseEvent) {
   <NumberField
     v-bind="splitAttrs($attrs, false)"
     v-model="model"
+    :stepSnapping="step !== undefined"
     :class="props.class"
     :min="min"
     :max="max"
-    :step="step"
+    :step="step ?? 1"
     :readonly="readonly"
     :disabled="disabled"
   >
     <NumberFieldContent
+      class="number-control"
       :class="contentClass"
+      v-bind="formControlAttrs(disabled, readonly)"
       :data-control-size="size"
     >
       <NumberFieldDecrement
-        v-if="showButtons"
+        v-if="showSteppers"
         :class="buttonClass"
       />
       <span
@@ -160,8 +227,14 @@ function focusInput (event: MouseEvent) {
       </span>
       <NumberFieldInput
         v-bind="inputAttrs($attrs)"
+        :disabled="disabled || readonly"
         :placeholder="placeholder"
         :class="inputClass"
+        @beforeinput.capture="handleBeforeInput"
+        @compositionstart="handleCompositionStart"
+        @compositionend="handleCompositionEnd"
+        @keydown.capture="guardReadonly"
+        @wheel.capture="guardReadonly"
       />
       <span
         v-if="slots.suffix"
@@ -171,7 +244,7 @@ function focusInput (event: MouseEvent) {
         <slot name="suffix" />
       </span>
       <NumberFieldIncrement
-        v-if="showButtons"
+        v-if="showSteppers"
         :class="buttonClass"
       />
     </NumberFieldContent>

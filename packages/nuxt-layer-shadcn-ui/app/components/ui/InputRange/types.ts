@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 import type { InputNumberProps } from '../InputNumber/types'
 
 export interface InputRangeProps extends /* @vue-ignore */ InputNumberProps {
+  disabled?: boolean
   start?: number
   end?: number
   min?: number

@@ -17,6 +17,7 @@ const meta = {
     foreground: { control: 'text' },
     size: { control: 'select', options: sizes },
     rounded: { control: 'boolean' },
+    readonly: { control: 'boolean' },
     disabled: { control: 'boolean' },
     invalid: { control: 'boolean' },
     class: { control: 'text' },
@@ -29,6 +30,7 @@ const meta = {
     foreground: '',
     size: 'default',
     rounded: false,
+    readonly: false,
     disabled: false,
     invalid: false,
     class: '',
@@ -115,6 +117,11 @@ export const Sizes: Story = {
       </div>
     `,
   }),
+}
+
+export const Readonly: Story = {
+  parameters: noControls,
+  args: { readonly: true },
 }
 
 export const Disabled: Story = {

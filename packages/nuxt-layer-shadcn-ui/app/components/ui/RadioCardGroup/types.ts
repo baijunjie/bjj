@@ -8,7 +8,7 @@ export interface RadioCardGroupOption {
 export interface RadioCardGroupProps {
   modelValue?: string
   options: RadioCardGroupOption[]
-  /** Keep the value visible and focusable but prevent changing it */
+  /** Keep the value visible without accepting focus or edits */
   readonly?: boolean
   disabled?: boolean
   invalid?: boolean
