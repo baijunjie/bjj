@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import type { AsyncDataTableBatchAction, AsyncDataTableFetchParams, AsyncDataTableFetchResult } from './types'
 import type { DataTableColumn } from '../DataTable/types'
+import { expect } from 'storybook/test'
 import { useArgsModel } from '#storybook/argsModel'
 import AsyncDataTable from './index.vue'
 
@@ -93,6 +94,7 @@ const meta = {
     selectable: { control: 'boolean' },
     rowSelectable: { control: false },
     selectOnRowClick: { control: 'boolean' },
+    active: { control: false },
     clickable: { control: 'boolean' },
     rowClickable: { control: false },
     hoverable: { control: 'boolean' },
@@ -112,6 +114,7 @@ const meta = {
     selectable: false,
     rowSelectable: undefined,
     selectOnRowClick: false,
+    active: null,
     clickable: false,
     rowClickable: undefined,
     hoverable: true,
@@ -135,6 +138,32 @@ const noControls = { controls: { disable: true }} satisfies Story['parameters']
 
 /** Async fetch with pagination, sorting, page size selector */
 export const Default: Story = {}
+
+/** Highlight a fetched row without enabling selection. */
+export const Active: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <AsyncDataTable :columns :fetchMethod="mockFetch" :active="allUsers[1]" />
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: () => ({
+    components: { AsyncDataTable },
+    setup: () => ({ columns, mockFetch, active: allUsers[1] }),
+    template: '<AsyncDataTable :columns :fetchMethod="mockFetch" :active />',
+  }),
+  play: async ({ canvas }) => {
+    const active = await canvas.findByText('User 2')
+    await expect(active.closest('tr')).toHaveAttribute('data-state', 'selected')
+    await expect(canvas.getByText('User 1').closest('tr')).not.toHaveAttribute('data-state')
+  },
+}
 
 /** Batch actions with row selection and dual toolbars */
 export const WithBatchActions: Story = {

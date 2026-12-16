@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<AsyncDataTableProps<TData>>(), {
   selectable: false,
   rowSelectable: undefined,
   selectOnRowClick: false,
+  active: null,
   clickable: false,
   rowClickable: undefined,
   hoverable: true,
@@ -341,6 +342,7 @@ onMounted(() => {
       :selectionMode="showSelectionColumn ? 'multiple' : undefined"
       :rowSelectable
       :selectOnRowClick
+      :active
       :clickable
       :rowClickable
       :hoverable
