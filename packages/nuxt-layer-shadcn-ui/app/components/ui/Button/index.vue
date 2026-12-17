@@ -55,6 +55,17 @@ const mergedClass = computed(() => cn(
 ))
 
 const isLink = computed(() => !!props.href || !!props.to)
+const isDisabled = computed(() => !!(props.loading || props.disabled))
+// A link ignores `disabled`, so keep it announced as disabled but out of the
+// tab order, and drop activation from keyboard or assistive tech.
+const isDisabledLink = computed(() => isLink.value && isDisabled.value)
+
+function handleClickCapture (event: MouseEvent) {
+  if (isDisabledLink.value) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+}
 const hasIcon = computed(() => !!slots.icon || !!props.icon)
 const isIconEnd = computed(() => props.iconPosition === 'end')
 const slots = defineSlots<{
@@ -70,8 +81,11 @@ const slots = defineSlots<{
     :class="mergedClass"
     :asChild="isLink"
     :type="isLink ? undefined : 'button'"
-    :disabled="loading || disabled"
-    v-bind="formControlAttrs(loading || disabled)"
+    :disabled="isDisabled"
+    :aria-disabled="isDisabledLink ? 'true' : undefined"
+    :tabindex="isDisabledLink ? -1 : undefined"
+    v-bind="formControlAttrs(isDisabled)"
+    @click.capture="handleClickCapture"
   >
     <component
       :is="isLink ? WebLink : 'span'"

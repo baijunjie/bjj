@@ -27,7 +27,6 @@ function handleKeydownCapture (event: KeyboardEvent) {
   <ShadcnSwitch
     :disabled="disabled"
     v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
-    :inert="disabled || readonly"
     :aria-readonly="readonly || undefined"
     @click.capture="handleClickCapture"
     @keydown.capture="handleKeydownCapture"

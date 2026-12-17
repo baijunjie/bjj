@@ -22,7 +22,6 @@ function handleClickCapture (event: Event) {
     v-slot="{ state }"
     :disabled="disabled"
     v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
-    :inert="disabled || readonly"
     :aria-invalid="isInvalid || undefined"
     :aria-readonly="readonly || undefined"
     class="

@@ -743,6 +743,7 @@ async function onDrop (e: DragEvent) {
               v-if="isImageFile(file) && file.url"
               type="button"
               :class="overlayIconButtonClass"
+              :disabled="disabled"
               :aria-label="T('preview')"
               @click="previewFile(file)"
             >

@@ -79,7 +79,6 @@ const timeConfig = computed(() => {
   <VueDatePicker
     ref="picker"
     v-model="model"
-    :inert="disabled"
     v-bind="$attrs"
     :class="props.class"
     :locale="dateFnsLocale"

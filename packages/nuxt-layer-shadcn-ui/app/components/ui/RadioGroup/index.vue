@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ReadonlyGroup from './ReadonlyGroup.vue'
 import {
   RadioGroup as ShadcnRadioGroup,
   RadioGroupItem as ShadcnRadioGroupItem,
@@ -66,7 +65,6 @@ const mergedClass = computed(() => cn(
   <ShadcnRadioGroup
     v-model="model"
     class="choice-control"
-    :as="readonly ? ReadonlyGroup : undefined"
     v-bind="{ ...formItemAttrs($attrs), ...formControlAttrs(disabled, readonly) }"
     :disabled="disabled"
     :orientation="orientation"
@@ -88,7 +86,6 @@ const mergedClass = computed(() => cn(
       )"
     >
       <ShadcnRadioGroupItem
-        :inert="readonly"
         :value="item.value"
         :disabled="item.disabled"
         :aria-invalid="isInvalid || undefined"

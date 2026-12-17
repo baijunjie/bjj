@@ -1,7 +1,7 @@
-// Inert also covers slotted actions, custom triggers and keyboard focus.
+// Disabled and readonly controls stay in the accessibility tree: each control
+// disables its own focusable parts, and form-control.css blocks pointer input.
 export function formControlAttrs (disabled?: boolean, readonly?: boolean) {
   return {
-    'inert': disabled || undefined,
     'data-control-state': disabled ? 'disabled' : readonly ? 'readonly' : undefined,
   }
 }

@@ -46,7 +46,7 @@ function handleKeydownCapture (event: KeyboardEvent) {
     v-model="internalModel"
     :disabled="disabled"
     v-bind="formControlAttrs(disabled, readonly)"
-    :inert="disabled || readonly"
+    :readonly="readonly"
     :data-readonly="readonly ? '' : undefined"
     @pointerdown.capture="handlePointerdownCapture"
     @keydown.capture="handleKeydownCapture"
