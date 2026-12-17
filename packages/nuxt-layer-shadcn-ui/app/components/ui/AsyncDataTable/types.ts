@@ -48,6 +48,8 @@ export interface AsyncDataTableProps<T = Record<string, any>> {
   rowSelectable?: DataTableRowSelectable<T>
   /** Whether clicking anywhere on a row toggles its selection. Default: false — selection toggles only from the selection cell, leaving row clicks to `@rowClick`. */
   selectOnRowClick?: boolean
+  /** Highlight a row from the fetched items by reference, independently of selection. */
+  active?: T | null
   /** Whether rows are clickable (shows pointer cursor and pairs with `@rowClick`) */
   clickable?: boolean
   /** Per-row click gate: rows returning false neither emit `rowClick` nor show the pointer cursor. Selection is gated separately by `rowSelectable`. */
