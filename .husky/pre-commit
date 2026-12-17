@@ -1,2 +1,6 @@
+# In a linked worktree git exports GIT_DIR to hooks without GIT_WORK_TREE, so the
+# `git add .` that each package's format script runs from its own directory would
+# treat that directory as the work tree root. Pin the work tree to the checkout root.
+export GIT_WORK_TREE="$(git rev-parse --show-toplevel)"
 pnpm format:all
 pnpm typecheck:changed
