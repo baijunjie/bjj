@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "アイテムなし"
       },
+      "Help": {
+        "label": "ヘルプ"
+      },
       "InfiniteDataTable": {
         "allLoaded": "すべて読み込み完了",
         "count": "{loaded}/{total} 読み込み済み",

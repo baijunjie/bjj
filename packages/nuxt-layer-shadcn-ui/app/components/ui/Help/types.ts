@@ -1,4 +1,6 @@
 export interface HelpProps {
+  /** Accessible button name, e.g. "API キーの説明" */
+  ariaLabel?: string
   /** Tooltip content text */
   text?: string
   /** Tooltip position */

@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "Không có mục"
       },
+      "Help": {
+        "label": "Trợ giúp"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— tất cả đã tải —",
         "count": "{loaded} của {total} đã tải",

@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "कोई आइटम नहीं"
       },
+      "Help": {
+        "label": "सहायता"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— सभी लोड हो गए —",
         "count": "{loaded} में से {total} लोड हो गया",

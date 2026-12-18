@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "No items"
       },
+      "Help": {
+        "label": "Help"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— all loaded —",
         "count": "{loaded} of {total} loaded",

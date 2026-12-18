@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "항목 없음"
       },
+      "Help": {
+        "label": "도움말"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— 모두 로드됨 —",
         "count": "{loaded}개/{total}개 로드됨",

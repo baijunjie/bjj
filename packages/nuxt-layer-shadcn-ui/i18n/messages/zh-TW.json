@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "暫無項目"
       },
+      "Help": {
+        "label": "說明"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— 全部已載入 —",
         "count": "{loaded} / {total} 已載入",

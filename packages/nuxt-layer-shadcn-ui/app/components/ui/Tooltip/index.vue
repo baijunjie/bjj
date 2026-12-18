@@ -11,6 +11,7 @@ const props = withDefaults(defineProps<TooltipProps>(), {
   text: undefined,
   position: 'top',
   disabled: false,
+  openOnTouch: true,
   class: undefined,
 })
 
@@ -29,7 +30,7 @@ const shouldShow = computed(() => !!props.text && !props.disabled)
 const mobileOpen = ref<boolean | undefined>(undefined)
 
 function onTouchStart () {
-  if (isMobile.value) {
+  if (isMobile.value && props.openOnTouch) {
     mobileOpen.value = true
   }
 }

@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "Нет элементов"
       },
+      "Help": {
+        "label": "Справка"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— все загружено —",
         "count": "{loaded} из {total} загружено",

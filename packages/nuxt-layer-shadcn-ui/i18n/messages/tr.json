@@ -61,6 +61,9 @@
       "Dropdown": {
         "empty": "Öğe yok"
       },
+      "Help": {
+        "label": "Yardım"
+      },
       "InfiniteDataTable": {
         "allLoaded": "— tümü yüklendi —",
         "count": "{loaded} / {total} yüklendi",
