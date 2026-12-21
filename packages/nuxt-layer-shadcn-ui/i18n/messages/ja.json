@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "サイドバーを閉じる",
-        "expandSidebar": "サイドバーを開く"
+        "expandSidebar": "サイドバーを開く",
+        "sidebarTitle": "サイドバー"
       },
       "AsyncDataTable": {
         "actions": "アクション",

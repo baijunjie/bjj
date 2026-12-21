@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "طي الشريط الجانبي",
-        "expandSidebar": "توسيع الشريط الجانبي"
+        "expandSidebar": "توسيع الشريط الجانبي",
+        "sidebarTitle": "الشريط الجانبي"
       },
       "AsyncDataTable": {
         "actions": "الإجراءات",

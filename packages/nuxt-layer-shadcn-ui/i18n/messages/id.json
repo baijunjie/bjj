@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Sembunyikan bilah samping",
-        "expandSidebar": "Tampilkan bilah samping"
+        "expandSidebar": "Tampilkan bilah samping",
+        "sidebarTitle": "Bilah samping"
       },
       "AsyncDataTable": {
         "actions": "Tindakan",

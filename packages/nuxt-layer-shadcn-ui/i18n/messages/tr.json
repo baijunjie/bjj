@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Kenar çubuğunu daralt",
-        "expandSidebar": "Kenar çubuğunu genişlet"
+        "expandSidebar": "Kenar çubuğunu genişlet",
+        "sidebarTitle": "Kenar çubuğu"
       },
       "AsyncDataTable": {
         "actions": "İşlemler",

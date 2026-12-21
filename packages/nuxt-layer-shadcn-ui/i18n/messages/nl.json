@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Samenvouwen",
-        "expandSidebar": "Uitvouwen"
+        "expandSidebar": "Uitvouwen",
+        "sidebarTitle": "Zijbalk"
       },
       "AsyncDataTable": {
         "actions": "Acties",

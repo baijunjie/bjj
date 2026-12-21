@@ -2,20 +2,19 @@
 import type { TabsItem } from '../Tabs/types'
 import type { SidebarLayoutMenuItem, SidebarLayoutProps } from './types'
 import SidebarMenus from './SidebarMenus.vue'
+import SidebarPanel from './SidebarPanel.vue'
+import SidebarToggle from './SidebarToggle.vue'
 import {
   findSidebarMenuItem,
   flattenSidebarMenuItems,
   sidebarMenuItemKey,
 } from './utils'
 import {
-  Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
-  SidebarRail,
-  SidebarTrigger,
 } from '../../shadcn/sidebar'
 import { provideSidebarContext, SIDEBAR_WIDTH } from '../../shadcn/sidebar/utils'
 import { TooltipProvider } from '../../shadcn/tooltip'
@@ -60,7 +59,7 @@ provideSidebarContext({
 const { isMobile } = useDevice()
 
 // A 16rem column would eat a phone's width, so an embedded layout stacks its nav
-// above the content there. Page mode keeps the vendored drawer instead.
+// above the content there. Page mode uses a drawer on mobile.
 const stacked = computed(() => props.embedded && isMobile.value)
 
 const tabItems = computed<TabsItem[]>(() =>
@@ -136,12 +135,11 @@ function onTabSelect (key: string) {
         />
       </template>
 
-      <!-- `shrink-0`: wide pane content scrolls instead of squeezing the menu. -->
-      <Sidebar
+      <SidebarPanel
         v-else
         :variant="variant"
-        :collapsible="embedded ? 'none' : collapsible"
-        :class="embedded ? 'shrink-0 border-r' : undefined"
+        :collapsible="collapsible"
+        :embedded="embedded"
       >
         <SidebarHeader v-if="$slots.header">
           <slot name="header" />
@@ -174,9 +172,7 @@ function onTabSelect (key: string) {
         <SidebarFooter v-if="$slots.footer">
           <slot name="footer" />
         </SidebarFooter>
-
-        <SidebarRail v-if="!embedded" />
-      </Sidebar>
+      </SidebarPanel>
 
       <!-- The nav keeps the page ground, so the content takes the raised surface —
            embedded, the container owns it (a modal is `bg-popover`).
@@ -192,7 +188,7 @@ function onTabSelect (key: string) {
         ]"
       >
         <!-- Mobile-only trigger: the desktop toggle lives in the sidebar header. -->
-        <SidebarTrigger
+        <SidebarToggle
           v-if="!embedded"
           class="
             left-3 top-3 size-9 rounded-md bg-background/80 shadow-sm

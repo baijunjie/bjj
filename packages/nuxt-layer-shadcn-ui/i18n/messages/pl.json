@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Zwiń pasek boczny",
-        "expandSidebar": "Rozwiń pasek boczny"
+        "expandSidebar": "Rozwiń pasek boczny",
+        "sidebarTitle": "Pasek boczny"
       },
       "AsyncDataTable": {
         "actions": "Akcje",

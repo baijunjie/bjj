@@ -5,4 +5,5 @@ export interface SliderProps extends /* @vue-ignore */ Omit<SliderRootProps, 'mo
   disabled?: boolean
   /** Keep the value visible without accepting focus or edits */
   readonly?: boolean
+  class?: ClassValue
 }

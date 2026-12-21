@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "साइडबार को संक्षिप्त करें",
-        "expandSidebar": "साइडबार को विस्तार करें"
+        "expandSidebar": "साइडबार को विस्तार करें",
+        "sidebarTitle": "साइडबार"
       },
       "AsyncDataTable": {
         "actions": "क्रियाएं",

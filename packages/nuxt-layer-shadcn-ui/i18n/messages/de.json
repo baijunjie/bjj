@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Seitenleiste einklappen",
-        "expandSidebar": "Seitenleiste aufklappen"
+        "expandSidebar": "Seitenleiste aufklappen",
+        "sidebarTitle": "Seitenleiste"
       },
       "AsyncDataTable": {
         "actions": "Aktionen",

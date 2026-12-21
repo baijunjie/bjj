@@ -40,6 +40,12 @@ const errorArray = computed(() => {
 // Tighter gap between the label and the content below when stacked;
 // horizontal layout keeps the default column gap
 const fieldClass = computed(() => {
+  if (props.orientation === 'inline') return cn(`
+    items-center flex-row gap-2 [&>*]:w-auto
+    [&>[data-slot=field-label]]:shrink-0
+    [&>[data-slot=form-item-label-row]]:shrink-0
+    [&>[data-slot=field-content]]:min-w-0
+  `, props.class)
   if (props.orientation === 'horizontal') return props.class
   if (props.orientation === 'responsive') return cn(`
     gap-2
@@ -84,7 +90,8 @@ const labelExtraClass = computed(() => {
 
 <template>
   <Field
-    :orientation="orientation"
+    :orientation="orientation === 'inline' ? 'vertical' : orientation"
+    :data-orientation="orientation"
     :class="fieldClass"
     :data-invalid="!!error || undefined"
     :aria-labelledby="groupLabelledby"

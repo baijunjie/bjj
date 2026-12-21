@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Contraer barra lateral",
-        "expandSidebar": "Expandir barra lateral"
+        "expandSidebar": "Expandir barra lateral",
+        "sidebarTitle": "Barra lateral"
       },
       "AsyncDataTable": {
         "actions": "Acciones",

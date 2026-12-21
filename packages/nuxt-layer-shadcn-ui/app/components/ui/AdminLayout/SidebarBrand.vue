@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { SidebarTrigger, useSidebar } from '../../shadcn/sidebar'
+import { SidebarTrigger } from '../../shadcn/sidebar'
+import { useSidebarToggleLabel } from '../SidebarLayout/utils'
 
 defineProps<{
   /** Brand name shown next to the logo. Hidden while the sidebar is collapsed. */
@@ -11,13 +12,7 @@ defineSlots<{
   logo?: () => any
 }>()
 
-const { state } = useSidebar()
-const T = useTranslations('components.ui.AdminLayout')
-
-// The trigger toggles the sidebar, so its label reflects the resulting action.
-const toggleLabel = computed(() =>
-  state.value === 'collapsed' ? T('expandSidebar') : T('collapseSidebar'),
-)
+const toggleLabel = useSidebarToggleLabel()
 </script>
 
 <template>
@@ -59,6 +54,7 @@ const toggleLabel = computed(() =>
       position="right"
     >
       <SidebarTrigger
+        :aria-label="toggleLabel"
         class="
           text-muted-foreground
           group-data-[collapsible=icon]:inset-0

@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Thu gọn thanh bên",
-        "expandSidebar": "Mở rộng thanh bên"
+        "expandSidebar": "Mở rộng thanh bên",
+        "sidebarTitle": "Thanh bên"
       },
       "AsyncDataTable": {
         "actions": "Hành động",

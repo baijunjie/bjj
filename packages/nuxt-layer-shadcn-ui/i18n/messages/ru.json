@@ -29,7 +29,8 @@
     "ui": {
       "AdminLayout": {
         "collapseSidebar": "Свернуть боковую панель",
-        "expandSidebar": "Развернуть боковую панель"
+        "expandSidebar": "Развернуть боковую панель",
+        "sidebarTitle": "Боковая панель"
       },
       "AsyncDataTable": {
         "actions": "Действия",
