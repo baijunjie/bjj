@@ -3,7 +3,7 @@ import {
   RadioGroup as ShadcnRadioGroup,
   RadioGroupItem as ShadcnRadioGroupItem,
 } from '../../shadcn/radio-group'
-import type { RadioCardGroupProps } from './types'
+import type { RadioCardGroupOption, RadioCardGroupProps } from './types'
 
 const props = withDefaults(defineProps<RadioCardGroupProps>(), {
   modelValue: undefined,
@@ -12,6 +12,10 @@ const props = withDefaults(defineProps<RadioCardGroupProps>(), {
   invalid: false,
   class: undefined,
 })
+
+defineSlots<{
+  extra?: (props: { option: RadioCardGroupOption, selected: boolean }) => any
+}>()
 
 const isInvalid = useFormItemInvalid(() => props.invalid)
 const formItemAttrs = useFormItemControl({ labelable: false })
@@ -28,7 +32,7 @@ const model = computed({
 })
 
 // Cards select on click (labels forward clicks to the radio items) and arrow
-// keys move the roving selection, so guard both at the group root when readonly
+// keys move the roving selection, so guard both on the label so extra controls stay independent.
 function handleClickCapture (event: Event) {
   if (props.readonly) {
     event.preventDefault()
@@ -45,22 +49,15 @@ function handleKeydownCapture (event: KeyboardEvent) {
 
 const mergedClass = computed(() => cn('gap-3', props.class))
 
-const cardClass = (optionDisabled?: boolean) =>
+const cardClass = (option: RadioCardGroupOption) =>
   cn(
-    `
-      gap-3 rounded-lg border-border px-4 py-3
-      has-data-[state=checked]:border-primary
-      flex items-center border transition-colors
-      has-data-disabled:cursor-not-allowed
-    `,
-    props.readonly ? 'cursor-default' : 'cursor-pointer',
-    optionDisabled
+    'rounded-lg border-border border transition-colors',
+    model.value === option.value && 'border-primary',
+    props.disabled && 'cursor-not-allowed',
+    option.disabled
       ? 'cursor-not-allowed opacity-50'
-      : !props.readonly && 'hover:bg-accent/50',
-    isInvalid.value && `
-      border-destructive
-      has-data-[state=checked]:border-destructive
-    `,
+      : !props.readonly && !props.disabled && 'hover:bg-accent/50',
+    isInvalid.value && 'border-destructive',
   )
 </script>
 
@@ -72,31 +69,49 @@ const cardClass = (optionDisabled?: boolean) =>
     :disabled="disabled"
     :class="mergedClass"
     :aria-readonly="readonly || undefined"
-    @click.capture="handleClickCapture"
-    @keydown.capture="handleKeydownCapture"
   >
-    <label
+    <div
       v-for="option in options"
       :key="option.value"
       v-bind="formControlAttrs(option.disabled)"
-      :class="cardClass(option.disabled)"
+      :class="cardClass(option)"
     >
-      <ShadcnRadioGroupItem
-        :value="option.value"
-        :disabled="option.disabled"
-        :aria-invalid="isInvalid || undefined"
-      />
-      <div class="gap-0.5 grid flex-1">
-        <span class="text-sm font-medium">
-          {{ option.title }}
-        </span>
-        <span
-          v-if="option.description"
-          class="text-xs text-muted-foreground"
-        >
-          {{ option.description }}
-        </span>
+      <label
+        class="gap-3 px-4 py-3 flex items-center"
+        :class="!readonly && !disabled && !option.disabled && 'cursor-pointer'"
+        @click.capture="handleClickCapture"
+        @keydown.capture="handleKeydownCapture"
+      >
+        <ShadcnRadioGroupItem
+          :value="option.value"
+          :disabled="option.disabled"
+          :aria-invalid="isInvalid || undefined"
+        />
+        <div class="gap-0.5 grid flex-1">
+          <span class="text-sm font-medium">
+            {{ option.title }}
+          </span>
+          <span
+            v-if="option.description"
+            class="text-xs text-muted-foreground"
+          >
+            {{ option.description }}
+          </span>
+        </div>
+      </label>
+      <div
+        v-if="$slots.extra"
+        class="
+          px-4 pb-3 ps-11
+          empty:hidden
+        "
+      >
+        <slot
+          name="extra"
+          :option="option"
+          :selected="model === option.value"
+        />
       </div>
-    </label>
+    </div>
   </ShadcnRadioGroup>
 </template>

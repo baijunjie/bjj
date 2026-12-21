@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { expect, userEvent, waitFor } from 'storybook/test'
 import EventLog from '#storybook/EventLog.vue'
 import { useArgsModel } from '#storybook/argsModel'
 import Select from './index.vue'
@@ -383,4 +384,33 @@ export const EventHandling: Story = {
       </EventLog>
     `,
   }),
+}
+
+export const MultipleTags: Story = {
+  parameters: noControls,
+  render: () => ({
+    components: { Select },
+    setup: () => ({ frameworks, value: ref(frameworks.map(item => item.value)) }),
+    template: `
+      <div class="w-72 max-w-full resize-x overflow-auto p-1">
+        <Select v-model="value" :options="frameworks" multiple tags />
+      </div>
+    `,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const trigger = canvas.getByRole('combobox')
+    const container = canvasElement.querySelector<HTMLElement>('.resize-x')!
+    const original = container.style.width
+    try {
+      container.style.width = '150px'
+      await waitFor(() => expect(canvas.getByText(/^[+]\d+$/)).toBeVisible())
+      container.style.width = '480px'
+      await waitFor(() => expect(canvas.getByText('React')).toBeVisible())
+      await userEvent.click(canvas.getByRole('button', { name: /React/ }))
+      await expect(canvas.queryByText('React')).toBeNull()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    } finally {
+      container.style.width = original
+    }
+  },
 }

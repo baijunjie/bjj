@@ -46,6 +46,21 @@ The layer automatically registers:
 - Auto-imports from `app/composables`, `app/utils`, and `app/types`
 - `@nuxtjs/i18n` module with the layer's locale files under `i18n/messages/`, declared as lazy-loaded locales (merged with the consumer's own locales per matching `code`)
 
+### Form controls
+
+Set the default clear button for Input, Select and SearchSelect in the consuming application's `app/app.config.ts`. The default is `true`. An explicit `clearable` prop takes precedence.
+
+```ts
+export default defineAppConfig({
+  shadcnUi: { clearable: false },
+})
+```
+
+- `<TimePicker v-model="time" />` accepts a 24-hour `HH:mm` string or `null`. Type a time or choose hours and minutes from the clock button. Incomplete or invalid input reverts on blur.
+- `<FormItem orientation="inline" label="Start">` keeps the label at its natural width beside the control.
+- `<RadioCardGroup>` exposes `#extra="{ option, selected }"` below each option, outside the clickable label. Set any disabled state on the embedded controls themselves.
+- `<Select v-model="values" :options="options" multiple tags />` shows removable tags and folds overflow into `+N`. A custom `#value` slot takes precedence.
+
 ## Local Development
 
 ```bash

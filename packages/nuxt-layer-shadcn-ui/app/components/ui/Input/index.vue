@@ -11,7 +11,7 @@ import type { InputProps } from './types'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<InputProps>(), {
-  clearable: true,
+  clearable: undefined,
 })
 
 const emit = defineEmits<{
@@ -56,7 +56,8 @@ const addonClass = `
   [&>svg]:size-(--control-icon)
 `
 
-const showClearButton = computed(() => props.clearable && !!internalValue.value && !props.readonly && !props.disabled)
+const config = useAppConfig()
+const showClearButton = computed(() => (props.clearable ?? config.shadcnUi?.clearable ?? true) && !!internalValue.value && !props.readonly && !props.disabled)
 
 const countText = computed(() => {
   const length = internalValue.value?.length ?? 0

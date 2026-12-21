@@ -12,6 +12,8 @@ export interface SelectOption<V extends string | number = string, M = unknown> {
 export type SelectFilterFunction = (items: string[], keyword: string) => string[]
 
 export type SelectBaseProps<V extends string | number = string, M = unknown> = {
+  /** Display removable tags and collapse overflow into +N. */
+  tags?: boolean
   options?: SelectOption<V, M>[]
   placeholder?: string
   /** Size tier. Unset follows the nearest ancestor's `data-control-size`, else `default`. */
@@ -24,7 +26,7 @@ export type SelectBaseProps<V extends string | number = string, M = unknown> = {
   invalid?: boolean
   /** Show a spinner in place of the chevron */
   loading?: boolean
-  /** Show a clear button when a value is selected. Defaults to `true`. */
+  /** Show a clear button when a value is selected. Defaults to `appConfig.shadcnUi.clearable` (true). */
   clearable?: boolean
   /** true: enable client-side label filter; function: custom filter (disables internal filter) */
   filter?: boolean | SelectFilterFunction

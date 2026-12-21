@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<SearchSelectProps<TValue, TMeta>>(), {
   rounded: false,
   readonly: false,
   disabled: false,
-  clearable: true,
+  clearable: undefined,
   invalid: false,
   searchPlaceholder: undefined,
   emptyText: undefined,

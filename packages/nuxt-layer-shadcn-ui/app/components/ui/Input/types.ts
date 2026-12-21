@@ -10,7 +10,7 @@ export interface InputProps {
   maxlength?: number
   /** Show character count (rendered as `count / maxlength` when maxlength is set) */
   showCount?: boolean
-  /** Show a clear button when the field has a value. Defaults to `true`. */
+  /** Show a clear button when the field has a value. Defaults to `appConfig.shadcnUi.clearable` (true). */
   clearable?: boolean
   /** Size tier. Unset follows the nearest ancestor's `data-control-size`, else `default`. */
   size?: ControlSize

@@ -7,6 +7,7 @@ export const fieldVariants = cva(
     variants: {
       orientation: {
         vertical: ["flex-col [&>*]:w-full [&>.sr-only]:w-auto"],
+        inline: ["flex-row items-center gap-2 [&>[data-slot=field-label]]:shrink-0 [&>[data-slot=form-item-label-row]]:shrink-0 [&>[data-slot=field-content]]:min-w-0"],
         horizontal: [
           "flex-row items-center",
           "[&>[data-slot=field-label]]:flex-auto",

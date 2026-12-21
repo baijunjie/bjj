@@ -24,7 +24,7 @@ import Help from '../Help/index.vue'
 import Icon from '../Icon/index.vue'
 import FormItem from './index.vue'
 
-const orientations = [ 'vertical', 'horizontal', 'responsive' ] as const
+const orientations = [ 'vertical', 'horizontal', 'inline', 'responsive' ] as const
 
 const meta = {
   title: 'UI/FormItem',

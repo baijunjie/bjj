@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../../shadcn/popover'
+import SelectedTags from './SelectedTags.vue'
 import { ListboxFilter } from 'reka-ui'
 import type { SelectOption, SelectProps } from './types'
 
@@ -36,7 +37,7 @@ const props = withDefaults(defineProps<SelectProps<TValue, TMeta>>(), {
   disabled: false,
   invalid: false,
   loading: false,
-  clearable: true,
+  clearable: undefined,
   filter: false,
   searchPlaceholder: undefined,
   emptyText: undefined,
@@ -198,7 +199,8 @@ const hasValue = computed(() => {
   return props.modelValue !== undefined && props.modelValue !== null
 })
 
-const showClearButton = computed(() => props.clearable && hasValue.value && !readonlyActive.value && !props.disabled)
+const config = useAppConfig()
+const showClearButton = computed(() => (props.clearable ?? config.shadcnUi?.clearable ?? true) && hasValue.value && !readonlyActive.value && !props.disabled)
 
 function handleClear (event: MouseEvent) {
   event.stopPropagation()
@@ -244,7 +246,7 @@ function handleClear (event: MouseEvent) {
             gap-2 py-1 text-base
             md:text-(length:--control-font-size)
             md:leading-(--control-line-height)
-            line-clamp-1 flex flex-1 items-center px-(--control-px)
+            min-w-0 line-clamp-1 flex flex-1 items-center px-(--control-px)
             whitespace-nowrap
           "
         >
@@ -253,7 +255,15 @@ function handleClear (event: MouseEvent) {
               name="value"
               :options="selectedOptions"
             >
-              {{ selectedOptions.length >= 3 ? T('itemsSelected', { count: selectedOptions.length }) : selectedOptions.map(opt => opt.label).join(', ') }}
+              <SelectedTags
+                v-if="tags"
+                :options="selectedOptions"
+                :blocked="disabled || readonlyActive"
+                @remove="handleSelect"
+              />
+              <template v-else>
+                {{ selectedOptions.length >= 3 ? T('itemsSelected', { count: selectedOptions.length }) : selectedOptions.map(opt => opt.label).join(', ') }}
+              </template>
             </slot>
           </template>
           <template v-else-if="!multiple && selectedOption">

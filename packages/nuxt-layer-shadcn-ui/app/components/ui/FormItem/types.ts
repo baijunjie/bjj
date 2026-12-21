@@ -8,7 +8,7 @@ export interface FormItemProps {
   /** Whether the field is required (shows red asterisk) */
   required?: boolean
   /** Field layout orientation */
-  orientation?: 'vertical' | 'horizontal' | 'responsive'
+  orientation?: 'vertical' | 'horizontal' | 'inline' | 'responsive'
   /** Custom class for the root Field */
   class?: ClassValue
 }

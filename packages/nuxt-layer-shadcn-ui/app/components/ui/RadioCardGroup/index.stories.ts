@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import EventLog from '#storybook/EventLog.vue'
 import { useArgsModel } from '#storybook/argsModel'
 import type { RadioCardGroupOption } from './types'
+import Input from '../Input/index.vue'
 import RadioCardGroup from './index.vue'
 
 const options: RadioCardGroupOption[] = [
@@ -155,6 +156,21 @@ export const EventHandling: Story = {
           />
         </div>
       </EventLog>
+    `,
+  }),
+}
+
+export const Extra: Story = {
+  parameters: noControls,
+  render: () => ({
+    components: { RadioCardGroup, Input },
+    setup: () => ({ options, value: ref('current') }),
+    template: `
+      <RadioCardGroup v-model="value" :options="options">
+        <template #extra="{ option, selected }">
+          <Input v-if="option.value === 'custom'" placeholder="File name" :required="selected" />
+        </template>
+      </RadioCardGroup>
     `,
   }),
 }
