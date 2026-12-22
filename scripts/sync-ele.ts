@@ -7,7 +7,7 @@
  * 读工作区内容），按相同路径写入目标仓库，文件内容与路径都经过 rewrite()。
  *
  * 不同步：README.md（目标仓库自有）、.github（CI 由目标仓库自行配置）、
- * packages/eslint-config-node（layer 不依赖）、本脚本。
+ * packages/eslint-config-node（layer 不依赖）、本脚本，以及 SOURCE_ONLY 列出的文件。
  * 同步后需在目标仓库执行一次 pnpm install，以清理 lockfile 中的孤立条目（见 adaptLockfile()）。
  *
  * mirror 条目以镜像方式更新：源中已不存在的文件在目标中也删除（目标中被 git 忽略的文件不受影响，
@@ -88,6 +88,9 @@ const ENTRIES: Entry[] = [
     'tsconfig.json',
   ].map(file => ({ path: file, mirror: false })),
 ]
+
+/** 在 ENTRIES 范围内、但只供源仓库使用而不同步的文件（相对仓库根的 glob） */
+const SOURCE_ONLY = [ '.claude/skills/topic-delivery/**' ]
 
 const CASE_MAP: Record<string, string> = { bjj: 'ele', BJJ: 'ELE', Bjj: 'Ele' }
 
@@ -332,6 +335,7 @@ function planEntry (entry: Entry, ctx: Context, ops: Op[]): { unchanged: number,
   let kept = 0
 
   for (const file of listFiles(SOURCE_ROOT, entry.path)) {
+    if (matchesAny(file, SOURCE_ONLY)) continue
     const destFile = rewrite(file)
     written.add(destFile)
     if (matchesAny(destFile, config.keep)) {
