@@ -22,7 +22,9 @@ const meta = {
     startPlaceholder: { control: 'text' },
     endPlaceholder: { control: 'text' },
     maxSpanDays: { control: 'number' },
+    allowReversed: { control: 'boolean' },
     valueFormat: { control: 'text' },
+    displayFormat: { control: 'text' },
     autoApply: { control: 'boolean' },
     class: { control: 'text' },
   },
@@ -41,7 +43,9 @@ const meta = {
     startPlaceholder: '',
     endPlaceholder: '',
     maxSpanDays: undefined,
+    allowReversed: false,
     valueFormat: undefined,
+    displayFormat: undefined,
     autoApply: true,
     class: '',
   },
@@ -129,6 +133,46 @@ export const MaxSpanDays: Story = {
       </div>
     `,
   }),
+}
+
+export const AllowReversed: Story = {
+  parameters: {
+    ...noControls,
+    docs: {
+      source: {
+        code: `
+<template>
+  <DateRangePicker v-model:start="start" v-model:end="end" allowReversed :invalid="reversed" />
+  <p v-if="reversed">Start date must be on or before the end date.</p>
+</template>
+`.trim(),
+      },
+    },
+  },
+  render: () => ({
+    components: { DateRangePicker },
+    setup () {
+      const start = ref<Date | null>(new Date(2026, 9, 28))
+      const end = ref<Date | null>(new Date(2026, 9, 15))
+      const reversed = computed(() => !!start.value && !!end.value && start.value > end.value)
+      return { start, end, reversed }
+    },
+    template: `
+      <div class="max-w-lg">
+        <DateRangePicker v-model:start="start" v-model:end="end" allowReversed :invalid="reversed" />
+        <p v-if="reversed" class="mt-2 text-sm text-destructive">Start date must be on or before the end date.</p>
+      </div>
+    `,
+  }),
+}
+
+export const DisplayFormat: Story = {
+  parameters: noControls,
+  args: {
+    displayFormat: 'yyyy/MM/dd',
+    start: new Date(2026, 9, 1),
+    end: new Date(2026, 9, 28),
+  },
 }
 
 export const Preselected: Story = {

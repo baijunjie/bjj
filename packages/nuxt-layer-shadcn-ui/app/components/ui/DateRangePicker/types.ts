@@ -37,11 +37,21 @@ export interface DateRangePickerProps {
   /** Maximum span in days between start and end date */
   maxSpanDays?: number
   /**
+   * Allow the start to be later than the end, leaving validation to the consumer.
+   * `minDate`, `maxDate` and `maxSpanDays` still apply. Defaults to `false`.
+   */
+  allowReversed?: boolean
+  /**
    * v-model output format. Accepts any VueDatePicker `model-type` value:
    * `'iso'`, `'timestamp'`, or a date-fns pattern (e.g. `'yyyy-MM-dd'`).
    * Omit to bind a `Date` object.
    */
   valueFormat?: string
+  /**
+   * Input display and typing format, as a date-fns pattern (e.g. `'yyyy/MM/dd'`).
+   * Does not affect the v-model value. Defaults to the localized format.
+   */
+  displayFormat?: string
   /** Auto apply selection without confirm button */
   autoApply?: boolean
   class?: ClassValue

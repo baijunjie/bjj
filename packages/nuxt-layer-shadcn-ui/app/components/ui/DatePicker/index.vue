@@ -28,6 +28,7 @@ const props = withDefaults(defineProps<DatePickerProps>(), {
   minDate: undefined,
   maxDate: undefined,
   valueFormat: undefined,
+  displayFormat: undefined,
   autoApply: true,
   class: undefined,
 })
@@ -65,7 +66,7 @@ const formatKey = computed(() => {
   return 'date'
 })
 
-const defaultFormat = computed(() => T(`format.${formatKey.value}`))
+const inputFormat = computed(() => props.displayFormat || T(`format.${formatKey.value}`))
 
 const timeConfig = computed(() => {
   if (typeof props.showTime === 'object') {
@@ -88,7 +89,7 @@ const timeConfig = computed(() => {
     :placeholder="placeholder"
     :minDate="minDate"
     :maxDate="maxDate"
-    :formats="{ input: defaultFormat }"
+    :formats="{ input: inputFormat }"
     :modelType="valueFormat"
     :monthPicker="type === 'month'"
     :yearPicker="type === 'year'"

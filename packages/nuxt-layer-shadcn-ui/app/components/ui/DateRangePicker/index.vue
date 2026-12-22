@@ -17,9 +17,11 @@ const props = withDefaults(defineProps<DateRangePickerProps>(), {
   minDate: undefined,
   maxDate: undefined,
   maxSpanDays: undefined,
+  allowReversed: false,
   size: undefined,
   rounded: false,
   valueFormat: undefined,
+  displayFormat: undefined,
   autoApply: true,
   class: undefined,
 })
@@ -110,14 +112,14 @@ const startMinDate = computed(() => {
 })
 
 const startMaxDate = computed(() => {
-  const endDate = toDate(props.end)
+  const endDate = props.allowReversed ? undefined : toDate(props.end)
   const max = props.maxDate
   if (endDate && max) return new Date(Math.min(+endDate, +new Date(max)))
   return endDate ?? max
 })
 
 const endMinDate = computed(() => {
-  const startDate = toDate(props.start)
+  const startDate = props.allowReversed ? undefined : toDate(props.start)
   const min = props.minDate
   if (startDate && min) return new Date(Math.max(+startDate, +new Date(min)))
   return startDate ?? min
@@ -150,6 +152,7 @@ const endMaxDate = computed(() => {
       :minDate="startMinDate"
       :maxDate="startMaxDate"
       :valueFormat="valueFormat"
+      :displayFormat="displayFormat"
       :autoApply="autoApply"
       v-bind="$attrs"
     />
@@ -168,6 +171,7 @@ const endMaxDate = computed(() => {
       :minDate="endMinDate"
       :maxDate="endMaxDate"
       :valueFormat="valueFormat"
+      :displayFormat="displayFormat"
       :autoApply="autoApply"
       v-bind="$attrs"
     />

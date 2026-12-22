@@ -49,6 +49,11 @@ export interface DatePickerProps {
    * Omit to bind a `Date` object.
    */
   valueFormat?: string
+  /**
+   * Input display and typing format, as a date-fns pattern (e.g. `'yyyy/MM/dd'`).
+   * Does not affect the v-model value. Defaults to the localized format.
+   */
+  displayFormat?: string
   /** Auto apply selection without confirm button */
   autoApply?: boolean
   class?: ClassValue

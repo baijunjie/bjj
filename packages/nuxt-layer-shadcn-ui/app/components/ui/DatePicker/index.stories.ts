@@ -26,6 +26,7 @@ const meta = {
     minDate: { control: 'date' },
     maxDate: { control: 'date' },
     valueFormat: { control: 'text' },
+    displayFormat: { control: 'text' },
     autoApply: { control: 'boolean' },
     class: { control: 'text' },
   },
@@ -43,6 +44,7 @@ const meta = {
     minDate: undefined,
     maxDate: undefined,
     valueFormat: undefined,
+    displayFormat: undefined,
     autoApply: true,
     class: '',
   },
@@ -186,6 +188,14 @@ export const ValueFormat: Story = {
       </div>
     `,
   }),
+}
+
+export const DisplayFormat: Story = {
+  parameters: noControls,
+  args: {
+    displayFormat: 'yyyy/MM/dd',
+    modelValue: new Date(2026, 9, 28),
+  },
 }
 
 export const Sizes: Story = {
