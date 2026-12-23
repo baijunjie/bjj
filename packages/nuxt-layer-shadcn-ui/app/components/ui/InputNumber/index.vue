@@ -133,11 +133,18 @@ const suffixClass = computed(() =>
 
 // Validate the inserted text, not the whole formatted value: existing
 // grouping separators, currency symbols and percent signs must survive.
+// Reka still checks the result, so `min` decides whether a sign may stay.
 const locale = useLocale()
 const attrs = useAttrs()
-const decimal = computed(() => new Intl.NumberFormat(
-  typeof attrs.locale === 'string' ? attrs.locale : locale.value,
-).formatToParts(1.1).find(part => part.type === 'decimal')?.value ?? '.')
+const symbols = computed(() => {
+  const format = new Intl.NumberFormat(typeof attrs.locale === 'string' ? attrs.locale : locale.value)
+  const part = (value: number, type: Intl.NumberFormatPartTypes) =>
+    format.formatToParts(value).find(item => item.type === type)?.value
+  return {
+    decimal: part(1.1, 'decimal') ?? '.',
+    minus: [ ...new Set([ '-', part(-1, 'minusSign') ?? '-' ]) ],
+  }
+})
 
 function snapshot (input: HTMLInputElement) {
   return { value: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }
@@ -146,9 +153,13 @@ function snapshot (input: HTMLInputElement) {
 let composition: ReturnType<typeof snapshot> | undefined
 
 function validInsertion (text: string, before: ReturnType<typeof snapshot>) {
-  const separator = decimal.value
+  const { decimal, minus } = symbols.value
   const rest = before.value.slice(0, before.start) + before.value.slice(before.end)
-  const digits = rest.includes(separator) ? text : text.replace(separator, '')
+  // A sign may only lead the value, and only once.
+  const sign = minus.find(symbol => text.startsWith(symbol))
+  const signed = sign && before.start === 0 && !minus.some(symbol => rest.includes(symbol))
+  const unsigned = signed ? text.slice(sign.length) : text
+  const digits = rest.includes(decimal) ? unsigned : unsigned.replace(decimal, '')
   return !/[^0-9]/.test(digits)
 }
 
