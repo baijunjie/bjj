@@ -133,7 +133,6 @@ const suffixClass = computed(() =>
 
 // Validate the inserted text, not the whole formatted value: existing
 // grouping separators, currency symbols and percent signs must survive.
-// Reka still checks the result, so `min` decides whether a sign may stay.
 const locale = useLocale()
 const attrs = useAttrs()
 const symbols = computed(() => {
@@ -146,21 +145,46 @@ const symbols = computed(() => {
   }
 })
 
-function snapshot (input: HTMLInputElement) {
+type Snapshot = { value: string, start: number, end: number }
+
+function snapshot (input: HTMLInputElement): Snapshot {
   return { value: input.value, start: input.selectionStart ?? 0, end: input.selectionEnd ?? 0 }
 }
 
-let composition: ReturnType<typeof snapshot> | undefined
+let composition: Snapshot | undefined
 
-function validInsertion (text: string, before: ReturnType<typeof snapshot>) {
+// East Asian IMEs commit full-width characters; Reka parses neither the
+// full-width minus nor, in every locale, the full-width decimal point.
+function toHalfWidth (text: string) {
+  return text
+    .replace(/[０-９]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xFEE0))
+    .replace(/－/g, '-')
+    .replace(/．/g, '.')
+}
+
+function validInsertion (text: string, before: Snapshot) {
   const { decimal, minus } = symbols.value
   const rest = before.value.slice(0, before.start) + before.value.slice(before.end)
-  // A sign may only lead the value, and only once.
+  // A sign may only lead the value, once, and only where `min` allows negatives
+  // (Reka's own rule, which it skips while an IME is composing).
   const sign = minus.find(symbol => text.startsWith(symbol))
   const signed = sign && before.start === 0 && !minus.some(symbol => rest.includes(symbol))
+    && (props.min === undefined || props.min < 0)
   const unsigned = signed ? text.slice(sign.length) : text
   const digits = rest.includes(decimal) ? unsigned : unsigned.replace(decimal, '')
   return !/[^0-9]/.test(digits)
+}
+
+// Write the field directly and sync Reka's draft.
+function setInput (input: HTMLInputElement, value: string, start: number, end = start) {
+  input.value = value
+  input.setSelectionRange(start, end)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+function replaceSelection (input: HTMLInputElement, before: Snapshot, text: string) {
+  const value = before.value.slice(0, before.start) + text + before.value.slice(before.end)
+  setInput(input, value, before.start + text.length)
 }
 
 function handleBeforeInput (event: InputEvent) {
@@ -171,7 +195,17 @@ function handleBeforeInput (event: InputEvent) {
   }
   if (event.isComposing || composition || !event.inputType.startsWith('insert')) return
   const text = event.data ?? event.dataTransfer?.getData('text/plain')
-  if (text && !validInsertion(text, snapshot(event.target as HTMLInputElement))) event.preventDefault()
+  if (!text) return
+  const input = event.target as HTMLInputElement
+  const before = snapshot(input)
+  const normalized = toHalfWidth(text)
+  if (!validInsertion(normalized, before)) {
+    event.preventDefault()
+  } else if (normalized !== text) {
+    event.preventDefault()
+    event.stopPropagation()
+    replaceSelection(input, before, normalized)
+  }
 }
 
 function handleCompositionStart (event: CompositionEvent) {
@@ -179,15 +213,15 @@ function handleCompositionStart (event: CompositionEvent) {
 }
 
 function handleCompositionEnd (event: CompositionEvent) {
-  // IME edits are not cancelable. Restore the original selection and sync
-  // Reka's draft if the committed text isn't a valid numeric insertion.
+  // IME edits are not cancelable: rewrite the committed text in half-width,
+  // or restore the original selection if it isn't a valid numeric insertion.
   const before = composition
   composition = undefined
-  if (!before || validInsertion(event.data, before)) return
+  if (!before) return
   const input = event.target as HTMLInputElement
-  input.value = before.value
-  input.setSelectionRange(before.start, before.end)
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  const normalized = toHalfWidth(event.data)
+  if (!validInsertion(normalized, before)) setInput(input, before.value, before.start, before.end)
+  else if (normalized !== event.data) replaceSelection(input, before, normalized)
 }
 
 // Reka handles Home/End and wheel before the native readonly check.
